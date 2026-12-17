@@ -3,7 +3,7 @@
 Run from the project folder after adding or renaming files:  python3 tools/update-precache.py"""
 import os, re, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP_DIRS = {'.git', 'tools', 'node_modules'}
+SKIP_DIRS = {'.git', 'tools', 'node_modules', 'docs'}
 SKIP_FILES = {'sw.js', 'README.md', 'database.rules.json', '.nojekyll', '.gitkeep', 'OFL.txt', 'LICENSE'}
 files = []
 for d, dirs, names in os.walk(ROOT):

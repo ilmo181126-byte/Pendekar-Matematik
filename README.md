@@ -8,6 +8,8 @@ A 3D maths fighting game for school pupils. Two chibi *pesilat* face off on a si
 - Plain HTML, CSS and JavaScript ES modules. There is no build step, and it runs on GitHub Pages as is.
 - Works offline (PWA) in one-device mode.
 
+![The four special moves](docs/special-moves.png)
+
 Everything is built in. The models, textures and sounds are made in code, and you can optionally replace them with your own files (see [Adding things](#adding-things)).
 
 ---
