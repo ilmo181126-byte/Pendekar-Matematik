@@ -185,7 +185,7 @@ export class Presenter {
         clock.hitStop(CONFIG.hitStopFrames + 3);
         world.cam.addShake(1.0);
         world.cam.punchIn(D.chestPoint(V()), 0.5);
-        overlay.bigText(t('specialHit'), { kind: 'special', color: A.def.color2, color2: A.def.color, sub: `-${o.damage} HP`, dur: 1500 });
+        overlay.bigText(t('specialHit'), { kind: 'special', color: A.def.color2, color2: A.def.color, sub: o.damage ? `-${o.damage} HP` : '', dur: 1500 });
         overlay.damage(D.chestPoint(V()).add(V(0, 0.6, 0)), world.cam.camera, '-' + o.damage, { big: true, color: A.def.color2 });
         this.setHp(1 - o.p, o.snap[1 - o.p].hp);
         world.arena.cheer(1.2);

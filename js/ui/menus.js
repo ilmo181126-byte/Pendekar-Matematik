@@ -5,7 +5,6 @@ import { ROSTER, getFighterDef } from '../fighters/roster.js';
 import { ARENAS } from '../arenas/index.js';
 import { TOPICS, LEVELS } from '../questions/index.js';
 import { getPortrait } from '../fighters/portrait.js';
-import { getSpecial } from '../specials/index.js';
 import { CONFIG } from '../config.js';
 import { showScreen, modal, chips, wireChips, esc, $ } from './dom.js';
 

@@ -57,8 +57,11 @@ export default {
     const spots = [];
     for (let i = 0; i < 10; i++) {
       const a = (i / 10) * Math.PI * 2 + 0.3;
-      spots.push([Math.cos(a) * (MAT_HALF + 1.2) * 1.15, Math.sin(a) * (MAT_HALF + 1.0)]);
+      const x = Math.cos(a) * (MAT_HALF + 1.2) * 1.15, z = Math.sin(a) * (MAT_HALF + 1.0);
+      if (z > 1.2) continue; // nothing between the camera and the fighters
+      spots.push([x, z]);
     }
+    spots.push([-5.6, 2.6], [5.6, 2.6]);
     spots.forEach(([x, z], i) => {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.6, 8), bamboo);
       pole.position.set(x, 0.8, z); pole.castShadow = true; s.add(pole);

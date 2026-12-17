@@ -184,6 +184,8 @@ class App {
     f.setFace('neutral');
   }
   async previewSpecial() {
+    // the preview keeps the showroom camera (no low-angle shots), only shakes
+    const previewCam = (cam) => new Proxy(cam, { get: (o, k) => (k === 'setMode' || k === 'punchIn' ? () => {} : (typeof o[k] === 'function' ? o[k].bind(o) : o[k])) });
     const S = this.world.showroom;
     if (!S?.fighter || S.previewing) return;
     const f = S.fighter;
@@ -195,7 +197,7 @@ class App {
     const spec = getSpecial(f.def.special);
     try {
       await spec.play({
-        attacker: f, defender: dummy, side: 0, fx: this.world.fx, clock: this.clock, cam: this.world.cam, overlay: this.overlay, cutin: this.cutin, audio: this.sfx,
+        attacker: f, defender: dummy, side: 0, fx: this.world.fx, clock: this.clock, cam: previewCam(this.world.cam), overlay: this.overlay, cutin: this.cutin, audio: this.sfx,
         preview: true, addTicker: (fn) => this.world.addTicker(fn), impact: () => Promise.resolve(), dimScene: () => {},
       });
     } catch (e) { console.error(e); }

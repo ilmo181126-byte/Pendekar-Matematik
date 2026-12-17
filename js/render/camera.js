@@ -88,8 +88,12 @@ export class CameraRig {
       wantPos.set(c.x + Math.sin(t * 0.3) * 0.8, 1.5, c.z + 5.2);
       lerpK = 2.5;
     } else if (this.mode === 'showroom') {
-      wantPos.set(0, 1.35, 5.2);
-      wantLook.set(0, 0.95, 0);
+      // fit the turntable + special preview (about 6 units wide, 4 tall) above the select card
+      const tan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2);
+      const { W, fullH, visH } = this.view;
+      const d = Math.max(5.2, 1.9 * fullH / (tan * W), 1.7 * fullH / (tan * visH));
+      wantPos.set(0.2, 1.35 + (d - 5.2) * 0.1, d);
+      wantLook.set(0.2, 1.05, 0);
       lerpK = 6;
     }
 
