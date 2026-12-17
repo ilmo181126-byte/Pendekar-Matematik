@@ -142,7 +142,7 @@ export class OnlineGame {
 
   async writeState(outs) {
     const upd = { 'match/state': this.match.toJSON() };
-    for (const o of outs) upd['match/outcomes/' + String(o.seq).padStart(5, '0')] = { ...o, round: this.round };
+    for (const o of outs) upd['match/outcomes/o' + String(o.seq).padStart(5, '0')] = { ...o, round: this.round };
     if (outs.some((o) => o.type === 'end')) upd.status = 'over';
     try { await this.tr.update(this.session.base, upd); } catch (e) { console.warn('state write failed', e); }
   }
@@ -165,7 +165,7 @@ export class OnlineGame {
     }
     if (m?.state?.endsAt) this.endsAt = m.state.endsAt;
     // host: both tapped "Main Lagi"
-    if (this.isHost && room.status === 'over' && room.players?.p1?.rematch && room.players?.p2?.rematch && this.finishedShown) {
+    if (this.isHost && room.status === 'over' && room.players?.p1?.rematch === this.round && room.players?.p2?.rematch === this.round && this.finishedShown) {
       this.session.hostStartMatch();
     }
     this.watchOpponent(room);
@@ -213,7 +213,6 @@ export class OnlineGame {
     if (this.over) return;
     if (this.isHost && this.match) { this.writeState(this.match.forceEnd(this.me, 'left')); return; }
     // the host is gone: nobody can write the official state, so finish locally
-    const snap = this.hud.panels.map((p, i) => ({ hp: this.hud.presenter.shownHp[i] }));
     this.over = true; this.running = false;
     this.hud.presenter.handle({ type: 'end', winner: this.me, reason: 'left', snap: null, seq: this.lastSeq + 1 });
     this._snapFallback = snap;
@@ -247,7 +246,7 @@ export class OnlineGame {
     const opp = this.room?.players?.[KEYS[1 - this.me]];
     if (!opp || opp.online === false || opp.left) { setResultsMsg(t('oppLeft')); return; }
     setResultsMsg(t('rematchWait'));
-    await this.tr.update(this.path('players/' + KEYS[this.me]), { rematch: true });
+    await this.tr.update(this.path('players/' + KEYS[this.me]), { rematch: this.round }); // "I want a rematch after this round"
   }
   leave() { this.session.leave(); }
 

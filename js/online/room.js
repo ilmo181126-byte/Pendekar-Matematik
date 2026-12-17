@@ -99,7 +99,7 @@ export async function hostCreate(app) {
         return {
           host: tr.uid, status: 'lobby', createdAt: tr.serverTimestamp(),
           settings: { topic: s.topic, level: s.level, arena: s.arena, timer: !!settings.timer },
-          players: { p1: { uid: tr.uid, name: myName('p1'), fighter: settings.onlineFighter || s.p1.fighter, ready: false, online: true, rematch: false } },
+          players: { p1: { uid: tr.uid, name: myName('p1'), fighter: settings.onlineFighter || s.p1.fighter, ready: false, online: true, rematch: 0 } },
         };
       });
       if (res.committed) code = c;
@@ -128,7 +128,7 @@ async function joinFlow(app, code) {
       if (room.status !== 'lobby') throw new Error('closed');
       const res = await tr.transaction(`rooms/${code}/players/p2`, (cur) => {
         if (cur !== null) return undefined;
-        return { uid: tr.uid, name: myName('p2'), fighter: settings.onlineFighter || 'arjun', ready: false, online: true, rematch: false };
+        return { uid: tr.uid, name: myName('p2'), fighter: settings.onlineFighter || 'arjun', ready: false, online: true, rematch: 0 };
       });
       if (!res.committed) throw new Error('full');
       slot = 'p2';
@@ -273,8 +273,6 @@ export class RoomSession {
     const round = (room.match?.round || 0) + 1;
     await this.tr.update(this.base, {
       status: 'playing',
-      'players/p1/rematch': false, 'players/p2/rematch': false,
-      events: null,
       match: { round, startAt: this.tr.serverNow() + 4200, state: null, outcomes: null },
     });
   }

@@ -1,6 +1,7 @@
 // Firebase Realtime Database + Anonymous Auth transport. Same interface as LocalTransport.
 // The SDK is loaded from the pinned gstatic CDN through the import map only when this file is used.
 import { firebaseConfig } from './firebase-config.js';
+// Keys are always non-numeric strings (room codes, push ids, "o00001") so Firebase never turns objects into arrays.
 
 export class FirebaseTransport {
   constructor() { this.name = 'firebase'; this.offset = 0; this.dc = new Map(); }
@@ -12,6 +13,8 @@ export class FirebaseTransport {
     this.fb = db;
     this.app = initializeApp(firebaseConfig);
     this.auth = auth.getAuth(this.app);
+    // wait for the saved sign-in (keeps the same uid after a refresh, so rejoining works)
+    if (this.auth.authStateReady) await this.auth.authStateReady();
     const cred = this.auth.currentUser ? { user: this.auth.currentUser } : await auth.signInAnonymously(this.auth);
     this.uid = cred.user.uid;
     this.db = db.getDatabase(this.app);
