@@ -1,0 +1,106 @@
+// Camera rig: side view slightly above, gentle drift, punch-in + shake, special low angles,
+// KO orbit and joystick rotation that snaps back.
+import * as THREE from 'three';
+import { CONFIG } from '../config.js';
+
+const C = CONFIG.camera;
+const tmp = new THREE.Vector3();
+
+export class CameraRig {
+  constructor() {
+    this.camera = new THREE.PerspectiveCamera(C.fov, 1, 0.1, 400);
+    this.focus = new THREE.Vector3(0, C.lookHeight, 0);
+    this.spanX = 3;            // horizontal span that must stay in frame
+    this.time = 0;
+    this.shake = 0;
+    this.punch = 0;            // 0..1 zoom-in amount
+    this.punchTarget = new THREE.Vector3();
+    this.mode = 'side';        // side | special | orbit | showroom | title
+    this.modeBlend = 0;
+    this.special = { side: 1, target: new THREE.Vector3(), height: 0.5 };
+    this.orbit = { angle: 0, center: new THREE.Vector3(), radius: 5 };
+    this.joy = { x: 0, y: 0 };  // -1..1 from the joystick
+    this.joySmooth = { x: 0, y: 0 };
+    this.pos = new THREE.Vector3(0, C.height, C.distance);
+    this.look = new THREE.Vector3(0, C.lookHeight, 0);
+    this.visibleAspect = 1;
+  }
+
+  addShake(a) { this.shake = Math.min(1.2, this.shake + a); }
+  punchIn(point, amount = 0.35) { this.punchTarget.copy(point); this.punch = Math.max(this.punch, amount); }
+  setMode(mode, opts = {}) {
+    this.mode = mode;
+    if (mode === 'special') { this.special.side = opts.side ?? 1; this.special.target.copy(opts.target || this.focus); this.special.height = opts.height ?? 0.45; }
+    if (mode === 'orbit') { this.orbit.center.copy(opts.center || this.focus); this.orbit.angle = opts.angle ?? 0; this.orbit.radius = opts.radius ?? 4.5; }
+  }
+
+  /** Distance needed so `spanX` world units fit across the visible width. */
+  _fitDistance() {
+    const vFov = THREE.MathUtils.degToRad(this.camera.fov);
+    const aspect = this.visibleAspect;
+    const half = this.spanX / 2 + 1.1;
+    const dW = half / (Math.tan(vFov / 2) * aspect);
+    const dH = 1.9 / Math.tan(vFov / 2);
+    return Math.max(C.distance * 0.8, dW, dH);
+  }
+
+  update(dt, realDt) {
+    this.time += realDt;
+    const t = this.time;
+    this.joySmooth.x += (this.joy.x - this.joySmooth.x) * Math.min(1, realDt * 8);
+    this.joySmooth.y += (this.joy.y - this.joySmooth.y) * Math.min(1, realDt * 8);
+
+    const wantPos = new THREE.Vector3();
+    const wantLook = new THREE.Vector3();
+    let lerpK = 4;
+
+    if (this.mode === 'side' || this.mode === 'title') {
+      const d = this._fitDistance();
+      const drift = C.driftAmount;
+      const yaw = Math.sin(t * C.driftSpeed) * 0.07 + this.joySmooth.x * C.joystickYawMax + (this.mode === 'title' ? Math.sin(t * 0.15) * 0.35 : 0);
+      const pitch = this.joySmooth.y * C.joystickPitchMax;
+      const h = C.height + Math.sin(t * C.driftSpeed * 1.3) * drift * 0.5 + pitch * d * 0.6;
+      wantPos.set(this.focus.x + Math.sin(yaw) * d, Math.max(0.6, h), this.focus.z + Math.cos(yaw) * d);
+      wantLook.copy(this.focus);
+      // punch-in towards the impact point
+      if (this.punch > 0.001) {
+        tmp.copy(this.punchTarget).sub(wantPos).multiplyScalar(this.punch * 0.45);
+        wantPos.add(tmp);
+        wantLook.lerp(this.punchTarget, this.punch * 0.5);
+      }
+      lerpK = this.mode === 'title' ? 2 : 5;
+    } else if (this.mode === 'special') {
+      const s = this.special;
+      wantLook.copy(s.target).add(tmp.set(0, 0.6, 0));
+      wantPos.set(s.target.x - s.side * 2.6, s.height + Math.sin(t * 0.8) * 0.05, s.target.z + 3.4 + this.joySmooth.x * 2);
+      lerpK = 3.5;
+    } else if (this.mode === 'orbit') {
+      const o = this.orbit;
+      o.angle += realDt * 0.55;
+      wantLook.copy(o.center).add(tmp.set(0, 0.7, 0));
+      wantPos.set(o.center.x + Math.sin(o.angle) * o.radius, o.center.y + 1.4, o.center.z + Math.cos(o.angle) * o.radius);
+      lerpK = 2.5;
+    } else if (this.mode === 'showroom') {
+      wantPos.set(0, 1.35, 5.2);
+      wantLook.set(0, 0.95, 0);
+      lerpK = 6;
+    }
+
+    const k = 1 - Math.exp(-lerpK * realDt);
+    this.pos.lerp(wantPos, k);
+    this.look.lerp(wantLook, k);
+    this.punch = Math.max(0, this.punch - realDt * 1.6);
+
+    const cam = this.camera;
+    cam.position.copy(this.pos);
+    if (this.shake > 0.001) {
+      const s = this.shake * 0.12;
+      cam.position.x += (Math.random() - 0.5) * s;
+      cam.position.y += (Math.random() - 0.5) * s;
+      this.shake = Math.max(0, this.shake - realDt * C.shakeDecay * this.shake - realDt * 0.5);
+    }
+    cam.lookAt(this.look);
+  }
+
+  snap() { this.update(0, 10); }
+}
