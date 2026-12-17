@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- Draws the app icon. Open via the local server: tools/icon.html?size=512&maskable=1, then save the canvas. -->
+<html><head><meta charset="utf-8"><style>
+@font-face { font-family: 'Fredoka'; src: url('../assets/fonts/fredoka-latin.woff2') format('woff2'); font-weight: 300 700; }
+body { margin: 0; background: transparent; }
+</style></head><body><canvas id="c"></canvas><script>
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const S = +(q.get('size') || 512), maskable = q.get('maskable') === '1';
+  const c = document.getElementById('c'); c.width = c.height = S;
+  const g = c.getContext('2d');
+  await document.fonts.load('700 100px Fredoka');
+  const u = S / 512;
+  // background
+  const r = maskable ? 0 : 108 * u;
+  g.beginPath(); g.roundRect(0, 0, S, S, r); g.clip();
+  const bg = g.createLinearGradient(0, 0, 0, S); bg.addColorStop(0, '#ff5a3c'); bg.addColorStop(1, '#b3122e');
+  g.fillStyle = bg; g.fillRect(0, 0, S, S);
+  // sun rays
+  g.save(); g.translate(S / 2, S * 0.46); g.globalAlpha = 0.16; g.fillStyle = '#ffd34d';
+  for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.beginPath(); g.moveTo(0, 0); g.lineTo(-30 * u, -400 * u); g.lineTo(30 * u, -400 * u); g.fill(); }
+  g.restore();
+  const k = maskable ? 0.78 : 1; // keep inside the safe zone
+  g.translate(S / 2, S / 2); g.scale(k, k); g.translate(-S / 2, -S / 2);
+  // mat circle + star
+  g.fillStyle = '#1e5fd8'; g.beginPath(); g.ellipse(S / 2, 372 * u, 190 * u, 58 * u, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 8 * u; g.beginPath(); g.ellipse(S / 2, 372 * u, 130 * u, 38 * u, 0, 0, Math.PI * 2); g.stroke();
+  // symbols
+  const text = (s, x, y, size, fill, stroke) => {
+    g.font = `700 ${size * u}px Fredoka`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineJoin = 'round'; g.lineWidth = size * u * 0.16; g.strokeStyle = stroke; g.strokeText(s, x * u, y * u);
+    g.fillStyle = fill; g.fillText(s, x * u, y * u);
+  };
+  text('×', 118, 96, 110, '#ffd34d', '#5a0b1a');
+  text('÷', 394, 96, 110, '#7dffb0', '#5a0b1a');
+  text('PM', 256, 250, 200, '#ffffff', '#5a0b1a');
+  window.done = true;
+})();
+</script></body></html>
