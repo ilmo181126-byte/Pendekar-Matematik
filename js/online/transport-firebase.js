@@ -7,11 +7,11 @@ export class FirebaseTransport {
   constructor() { this.name = 'firebase'; this.offset = 0; this.dc = new Map(); }
 
   async init() {
-    const [{ initializeApp }, auth, db] = await Promise.all([
+    const [{ initializeApp, getApps }, auth, db] = await Promise.all([
       import('firebase/app'), import('firebase/auth'), import('firebase/database'),
     ]);
     this.fb = db;
-    this.app = initializeApp(firebaseConfig);
+    this.app = getApps()[0] || initializeApp(firebaseConfig);
     this.auth = auth.getAuth(this.app);
     // wait for the saved sign-in (keeps the same uid after a refresh, so rejoining works)
     if (this.auth.authStateReady) await this.auth.authStateReady();

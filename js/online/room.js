@@ -42,7 +42,12 @@ function errText(e) {
   if (m === 'notfound') return t('errWrongCode');
   if (m === 'full') return t('errFull');
   if (m === 'closed') return t('errClosed');
-  return t('errGeneric');
+  // Firebase set-up problems: say which one, so it can be fixed in the console
+  const code = String(e?.code || '') + ' ' + m;
+  if (/admin-restricted-operation|operation-not-allowed|ADMIN_ONLY_OPERATION/i.test(code)) return t('errAnonOff');
+  if (/unauthorized-domain/i.test(code)) return t('errDomain');
+  if (/permission[_ -]denied/i.test(code)) return t('errRules');
+  return t('errGeneric') + (e?.code || m ? ` (${e?.code || m})` : '');
 }
 
 /** Entry point from the title screen (or a ?room=CODE link). */

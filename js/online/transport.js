@@ -23,13 +23,15 @@ export async function getTransport() {
   if (transport) return transport;
   const kind = wantedTransport();
   if (!kind) return null;
+  let tr;
   if (kind === 'local') {
     const { LocalTransport } = await import('./transport-local.js');
-    transport = new LocalTransport();
+    tr = new LocalTransport();
   } else {
     const { FirebaseTransport } = await import('./transport-firebase.js');
-    transport = new FirebaseTransport();
+    tr = new FirebaseTransport();
   }
-  await transport.init();
+  await tr.init(); // only keep it once it works, so "Cuba lagi" really retries
+  transport = tr;
   return transport;
 }
