@@ -23,13 +23,13 @@ export class Debug {
   }
   fill(i) {
     const g = this.app.game;
-    if (g.match) g.apply(g.match.fillEnergy(i));
-    else if (g.debugFill) g.debugFill(i);
+    if (g.debugFill) g.debugFill(i);
+    else if (g.match) g.apply(g.match.fillEnergy(i));
   }
   ko(w) {
     const g = this.app.game;
-    if (g.match) g.apply(g.match.forceEnd(w, 'ko'));
-    else if (g.debugKo) g.debugKo(w);
+    if (g.debugKo) g.debugKo(w);
+    else if (g.match) g.apply(g.match.forceEnd(w, 'ko'));
   }
   update(dt) {
     this.frames++; this.t += dt;

@@ -21,7 +21,17 @@ export class Match {
     };
   }
 
-  static fromJSON(json) { const m = new Match(); m.s = JSON.parse(JSON.stringify(json)); return m; }
+  static fromJSON(json) {
+    const m = new Match();
+    const s = JSON.parse(JSON.stringify(json));
+    // Firebase drops nulls inside arrays: normalise
+    const pend = s.pending || {};
+    s.pending = [pend[0] ?? null, pend[1] ?? null];
+    s.players = [s.players[0], s.players[1]];
+    s.over = !!s.over; s.winner = s.winner ?? null; s.reason = s.reason ?? null; s.endsAt = s.endsAt || 0;
+    m.s = s;
+    return m;
+  }
   toJSON() { return JSON.parse(JSON.stringify(this.s)); }
   get over() { return this.s.over; }
   player(i) { return this.s.players[i]; }

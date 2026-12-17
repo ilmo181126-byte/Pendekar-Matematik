@@ -70,7 +70,9 @@ class App {
     setTimeout(() => $('#loading').classList.add('done'), 150);
     setTimeout(() => $('#loading').remove(), 800);
 
-    const room = params.get('room');
+    let remembered = null;
+    try { remembered = sessionStorage.getItem('pm-room'); } catch (e) { /* ignore */ }
+    const room = params.get('room') || remembered;
     if (room) this.openOnline(room.toUpperCase());
     else this.goTitle(true);
     this.registerSW();
