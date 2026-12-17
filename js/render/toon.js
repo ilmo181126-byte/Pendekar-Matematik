@@ -57,7 +57,7 @@ export function outlineMaterial(width = 0.02, color = 0x1a1020) {
     shader.uniforms.uOutline = { value: width };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nuniform float uOutline;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normalize(objectNormal) * uOutline;');
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normalize(normal) * uOutline;');
   };
   m.customProgramCacheKey = () => 'outline' + width;
   outlineMats.set(key, m);

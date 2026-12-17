@@ -66,4 +66,6 @@ export const CONFIG = {
   // ---- Fighter layout ----
   fighterStartX: 1.45,        // each fighter stands at ±x
   fighterScale: 1.0,
+  fighterTurn: 0.42,          // radians each fighter turns toward the camera (3/4 view)
+  onlineGraceMs: 350,         // host waits this long past the clash window for late network events
 };

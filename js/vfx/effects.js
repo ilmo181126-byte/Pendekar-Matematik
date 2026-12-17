@@ -86,7 +86,7 @@ export class Effects {
     this.sparks(pos, { count: big ? 34 : 18, color: 0xfff2c0, color2: color, speed: big ? 9 : 6, dir });
     this.stars(pos, { count: big ? 5 : 2, size: big ? 0.9 : 0.55, speed: 0.6, life: 0.25 });
     this.mesh.glow(pos, { color, from: 0.6, to: big ? 3.2 : 1.8, dur: 0.22 });
-    this.mesh.ring(pos, { color: 0xffffff, from: 0.2, to: big ? 3.4 : 2.0, dur: 0.32, axis: 'side' });
+    this.mesh.ring(pos, { color: 0xffffff, from: 0.2, to: big ? 3.4 : 2.0, dur: 0.32, axis: 'face', opacity: 0.7 });
     this.dust(V(pos.x, 0.08, pos.z), { count: big ? 10 : 5, size: 0.5 });
   }
   footDust(pos, color = 0xd8ccb4) { this.dust(V(pos.x, 0.06, pos.z), { count: 3, size: 0.3, speed: 0.8, life: 0.5, color }); }

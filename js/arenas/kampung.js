@@ -122,7 +122,7 @@ export default {
 
     addClouds(A, { count: 7, color: 0xffc0a0, speed: 0.4 });
     addFlyers(A, { kind: 'bird', count: 6, color: 0x2a1a20 });
-    addGrass(A, { count: 2600, area: [-24, 24, -10, 7], avoid: 9, base: 0x5a6a28, tip: 0xc9c060 });
+    addGrass(A, { count: 2600, area: [-24, 24, -10, 4], avoid: 9, base: 0x5a6a28, tip: 0xc9c060 });
     return A;
   },
 };

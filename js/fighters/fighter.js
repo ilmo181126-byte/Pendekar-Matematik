@@ -1,5 +1,6 @@
 // A fighter in the world: model + animator + secondary motion + movement, hit reactions and knockdowns.
 import * as THREE from 'three';
+import { CONFIG } from '../config.js';
 import { buildFighterModel } from './builder.js';
 import { Animator } from './animator.js';
 import { MOVES } from './moves.js';
@@ -65,11 +66,11 @@ export class Fighter {
   place(x, dir) {
     this.dir = dir; this.homeX = x;
     this.root.position.set(x, 0, 0);
-    this.root.rotation.set(0, dir * Math.PI / 2, 0);
+    this.root.rotation.set(0, dir * (Math.PI / 2 - CONFIG.fighterTurn), 0);
     this.J.body.rotation.set(0, 0, 0); this.J.body.position.set(0, 0, 0);
     this.anim.setBase('guard'); this.anim.stop();
     this.anim.extraY = 0; this.airY = 0;
-    this.tween = null; this.state = 'idle';
+    this.tween = null; this.state = 'idle'; this.turnTo = null; this.bodyRot = null; this.jump = null;
     this.setFace('focus');
     this.root.updateMatrixWorld(true);
     this.chains.forEach((c) => c.reset());
@@ -205,6 +206,7 @@ export class Fighter {
 
   async victory() {
     this.state = 'victory';
+    this.turnTo = 0;
     this.anim.setBase('victory');
     this._rotateBody(0, 0.2, 0);
     await this.play('victory');
@@ -249,6 +251,9 @@ export class Fighter {
       this.J.body.rotation.x = b.from + (b.to - b.from) * e;
       this.J.body.position.y = Math.abs(Math.sin(this.J.body.rotation.x)) * 0.16 + Math.sin(k * Math.PI) * b.lift;
       if (k >= 1) { this.bodyRot = null; b.resolve(); }
+    }
+    if (this.turnTo !== undefined && this.turnTo !== null) {
+      this.root.rotation.y += (this.turnTo - this.root.rotation.y) * Math.min(1, dt * 4);
     }
     this.root.position.y = arcY + jumpY + this.airY;
     this.anim.extraY = 0;

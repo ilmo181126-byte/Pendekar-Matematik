@@ -119,7 +119,7 @@ export default {
 
     // dark tree silhouettes
     [[-13, -11], [13, -12], [-19, -6], [19, -7], [-7, -18], [8, -19], [0, -22]].forEach(([x, z], i) => makeTree(A, x, z, { scale: 1.6 + (i % 3) * 0.3, leaf: 0x1f3a2a, trunk: 0x2a1a14, shape: i % 2 ? 'cone' : 'round' }));
-    addGrass(A, { count: 2200, area: [-22, 22, -10, 7], base: 0x1a3020, tip: 0x3a6a48 });
+    addGrass(A, { count: 2200, area: [-22, 22, -10, 4], base: 0x1a3020, tip: 0x3a6a48 });
     return A;
   },
 };

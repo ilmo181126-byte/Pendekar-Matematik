@@ -30,7 +30,7 @@ function getTornado(root) {
     p.setX(i, x * Math.cos(a) - z * Math.sin(a)); p.setZ(i, x * Math.sin(a) + z * Math.cos(a));
   }
   geo.translate(0, 1.6, 0);
-  for (const [scale, col, op] of [[1, 0x6dff8a, 0.75], [0.75, 0xd8ffb0, 0.6], [1.15, 0x2ad46a, 0.4]]) {
+  for (const [scale, col, op] of [[1, 0x2fd860, 0.42], [0.72, 0x9dff7a, 0.3], [1.15, 0x169c48, 0.28]]) {
     const t = tex.clone(); t.needsUpdate = true; t.repeat.set(2, 1);
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     m.scale.set(scale, 1, scale);

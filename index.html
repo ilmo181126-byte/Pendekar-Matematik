@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Pendekar Matematik</title>
+  <meta name="description" content="Permainan pertarungan silat matematik 3D untuk dua pemain.">
+  <meta name="theme-color" content="#1b1033">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="preload" href="assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/hud.css">
+  <link rel="stylesheet" href="css/menus.css">
+  <!-- Pinned versions. Three.js is self-hosted in vendor/; Firebase loads only when js/online/firebase-config.js is filled in. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/three.module.min.js",
+      "three/addons/": "./vendor/three/addons/",
+      "firebase/app": "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js",
+      "firebase/auth": "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js",
+      "firebase/database": "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- In-match HUD -->
+  <div id="hud" class="hidden">
+    <div id="ann-row">
+      <div id="ann-p1" class="ann-box"></div>
+      <div id="round-timer" class="hidden">90</div>
+      <div id="ann-p2" class="ann-box"></div>
+    </div>
+    <div id="online-bar" class="hidden">
+      <img class="ob-portrait" alt="">
+      <div class="ob-main">
+        <div class="ob-top"><span class="ob-name"></span><span class="ob-status"></span></div>
+        <div class="ob-hp"><i class="ghost"></i><i class="fill"></i></div>
+        <div class="ob-energy"><i class="fill"></i></div>
+      </div>
+      <div class="ob-hptext">100%</div>
+    </div>
+    <div id="you-tag" class="hidden"></div>
+    <div id="joystick" aria-hidden="true"><div class="knob"></div></div>
+    <div id="panels">
+      <div id="panel-p1"></div>
+      <div id="mid-buttons">
+        <button type="button" class="round-btn" id="btn-music" title="Muzik">🎵</button>
+        <button type="button" class="round-btn" id="btn-sound" title="Bunyi">🔊</button>
+        <button type="button" class="round-btn" id="btn-pause" title="Rehat">⏸</button>
+        <button type="button" class="round-btn" id="btn-timer" title="Masa">∞</button>
+      </div>
+      <div id="panel-p2"></div>
+    </div>
+    <button type="button" id="info-btn" aria-label="Cara Bermain">i</button>
+    <div id="disconnect-banner" class="hidden"></div>
+  </div>
+
+  <div id="fx-layer"></div>
+  <div id="center-fx"></div>
+  <div id="cutin-layer"></div>
+  <div id="screen-dim"></div>
+  <div id="screen-flash"></div>
+
+  <!-- Menus are built by js/ui/menus.js -->
+  <div id="screens"></div>
+  <div id="modal-root"></div>
+  <div id="transition"></div>
+  <div id="debug" class="hidden"></div>
+
+  <div id="loading">
+    <div class="ld-logo">Pendekar<br>Matematik</div>
+    <div class="ld-bar"><i></i></div>
+    <noscript>JavaScript diperlukan / JavaScript is required.</noscript>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

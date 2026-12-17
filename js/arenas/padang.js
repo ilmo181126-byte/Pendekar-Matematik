@@ -84,7 +84,7 @@ export default {
     addClouds(A, { count: 8 });
     addFlyers(A, { kind: 'bird', count: 4 });
     addFlyers(A, { kind: 'butterfly', count: 4, area: [-9, 9, 0.6, 2.2, -5, 2] });
-    addGrass(A, { count: 3200, area: [-22, 22, -9.5, 7], base: 0x3f8f34, tip: 0xa8e070 });
+    addGrass(A, { count: 3200, area: [-22, 22, -9.5, 4], base: 0x3f8f34, tip: 0xa8e070 });
     return A;
   },
 };
