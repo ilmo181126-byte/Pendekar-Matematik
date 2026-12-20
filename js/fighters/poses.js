@@ -73,6 +73,27 @@ export const POSES = {
     shR: [-0.6, 0, -0.15], elR: [-0.1, 0, 0], haR: [0, 0, 0], shL: [0.9, 0, 0.9], elL: [-0.3, 0, 0], haL: [0, 0, 0] }),
   slamHop: P({ ofs: [0, 0.02, 0], spine: [0.15, 0, 0], thL: [-0.9, 0, 0.12], knL: [1.5, 0, 0], ftL: [0.3, 0, 0], thR: [-0.5, 0, -0.12], knR: [1.4, 0, 0], ftR: [0.3, 0, 0],
     shL: [-1.1, 0, 0.5], elL: [-1.3, 0, 0], shR: [-0.8, 0, -0.6], elR: [-1.5, 0, 0] }),
+  // Meteor Smash: fire fist raised → one-knee floor punch → (slamCrouch, slamLaunch) → both hands clasped
+  // before the face, leaning back → hammered down → (slamLand, slamHop)
+  meteorFist: P({ ofs: [0, -0.14, 0], spine: [0.2, -0.2, 0], head: [-0.1, 0.15, 0],
+    shR: [-1.4, 0, -1.2], elR: [-1.4, 0, 0], shL: [-1.3, 0.2, 0.35], elL: [-0.7, 0, 0],
+    thL: [-0.9, 0, 0.3], knL: [1.35, 0, 0], ftL: [-0.45, 0, 0], thR: [0.4, 0, -0.25], knR: [0.8, 0, 0], ftR: [-0.6, 0, 0] }),
+  meteorPunch: P({ ofs: [0, -0.24, 0.04], spine: [0.7, 0.25, 0], head: [-0.6, -0.2, 0],
+    shR: [-0.95, 0, 0.1], elR: [-0.05, 0, 0], shL: [0.6, 0, 0.9], elL: [-0.4, 0, 0],
+    thL: [-1.3, 0, 0.12], knL: [1.95, 0, 0], ftL: [-0.65, 0, 0], thR: [0.35, 0, -0.1], knR: [1.22, 0, 0], ftR: [0.3, 0, 0] }),
+  meteorWind: P({ ofs: [0, 0, 0], spine: [-0.3, 0, 0], head: [0.2, 0, 0],
+    shL: [-1.75, 0, -0.5], elL: [-0.15, 0, 0], shR: [-1.75, 0, 0.5], elR: [-0.15, 0, 0],
+    thL: [-1.0, 0, 0.15], knL: [1.6, 0, 0], ftL: [0.3, 0, 0], thR: [-0.5, 0, -0.15], knR: [1.4, 0, 0], ftR: [0.3, 0, 0] }),
+  meteorHammer: P({ ofs: [0, 0, 0], spine: [0.45, 0, 0], head: [-0.25, 0, 0],
+    shL: [-1.2, 0, -0.45], elL: [-0.05, 0, 0], shR: [-1.2, 0, 0.45], elR: [-0.05, 0, 0],
+    thL: [0.3, 0, 0.12], knL: [1.3, 0, 0], ftL: [0.4, 0, 0], thR: [-0.2, 0, -0.12], knR: [1.1, 0, 0], ftR: [0.4, 0, 0] }),
+  // thrown into the air on the back (the body group turns her over): limp and arched, then folded round the blow
+  airHurt: P({ ofs: [0, 0, 0], spine: [-0.3, 0, 0], neck: [0, 0, 0], head: [-0.45, 0, 0],
+    shL: [-0.9, 0, 1.3], elL: [-0.5, 0, 0], shR: [-0.9, 0, -1.3], elR: [-0.5, 0, 0],
+    thL: [-0.7, 0, 0.25], knL: [1.3, 0, 0], ftL: [0.3, 0, 0], thR: [-0.25, 0, -0.2], knR: [0.8, 0, 0], ftR: [0.3, 0, 0] }),
+  airFold: P({ ofs: [0, 0, 0], spine: [0.55, 0, 0], neck: [0, 0, 0], head: [0.3, 0, 0],
+    shL: [-1.5, 0, 0.6], elL: [-0.3, 0, 0], shR: [-1.5, 0, -0.6], elR: [-0.3, 0, 0],
+    thL: [-1.25, 0, 0.2], knL: [0.5, 0, 0], ftL: [0.3, 0, 0], thR: [-1.0, 0, -0.2], knR: [0.4, 0, 0], ftR: [0.3, 0, 0] }),
   // ---- victory ----
   victory: P({ spine: [-0.1, 0, 0], shR: [-3.0, 0, -0.2], elR: [-0.15, 0, 0], shL: [0.15, 0, 0.5], elL: [-2.2, 0, 0], haL: [0, 0, 0], head: [-0.2, 0, 0], thL: [-0.05, 0, 0.08], knL: [0.05, 0, 0], ftL: [0, 0, 0], thR: [0.05, 0, -0.08], knR: [0.05, 0, 0], ftR: [0, 0, 0], ofs: [0, 0, 0] }),
   victoryJump: P({ spine: [-0.15, 0, 0], shR: [-3.0, 0, -0.3], elR: [0, 0, 0], shL: [-3.0, 0, 0.3], elL: [0, 0, 0], head: [-0.3, 0, 0], thL: [-0.6, 0, 0.1], knL: [1.3, 0, 0], thR: [-0.2, 0, -0.1], knR: [1.0, 0, 0], ftL: [0, 0, 0], ftR: [0, 0, 0], ofs: [0, 0, 0] }),

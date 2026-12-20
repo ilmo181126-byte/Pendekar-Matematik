@@ -2,8 +2,10 @@
 // A special receives ctx = { attacker, defender, side, fx, clock, cam, overlay, cutin, audio, preview, portrait,
 //   addTicker(fn) → remove, impact() → Promise (applies damage/knockdown), dimScene(on) }.
 import * as THREE from 'three';
+import { SHAPE } from '../vfx/effects.js';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const rnd = (a, b) => a + Math.random() * (b - a);
 
 export async function openCutIn(ctx) {
   if (ctx.preview) return;
@@ -44,4 +46,24 @@ export function during(ctx, dur, fn) {
 export function targetPoint(ctx, out = V()) {
   const d = ctx.defender;
   return d.chestPoint ? d.chestPoint(out) : out.copy(d.root.position).add(V(0, 0.8, 0));
+}
+
+/** Chunks of floor thrown up (pos is on the floor). */
+export function debris(fx, pos, count, speed) {
+  for (let i = 0; i < fx.n(count); i++) {
+    const a = Math.random() * Math.PI * 2, r = rnd(0.3, 1) * speed;
+    fx.alpha.emit({
+      pos: V(pos.x + rnd(-0.2, 0.2), pos.y + 0.06, pos.z + rnd(-0.2, 0.2)),
+      vel: V(Math.cos(a) * r * 0.6, rnd(0.6, 1) * speed * 1.4, Math.sin(a) * r * 0.4),
+      life: rnd(0.6, 1.0), size: [rnd(0.07, 0.15), 0.06], color: 0x6b5a48, color2: 0x3d3329, alpha: [1, 0.9],
+      gravity: 16, drag: 0.4, spin: rnd(-12, 12), shape: SHAPE.SQUARE,
+    });
+  }
+}
+
+/** World point on one of the crack lines of a crack decal at (x, gy, z) with turn rot and size. */
+export function crackPoint(cx, gy, cz, rot, size, line, k, out) {
+  const p = line[k], c = Math.cos(rot), s = Math.sin(rot);
+  const u = p[0] * c - p[1] * s, v = p[0] * s + p[1] * c;
+  return out.set(cx + u * size, gy + 0.03, cz - v * size);
 }

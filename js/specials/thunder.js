@@ -3,7 +3,7 @@
 // as a lightning bolt strikes from the sky. A glowing star-shaped crack spreads across the floor and the
 // opponent is thrown high and far. He lands on one knee and hops back to his place.
 import * as THREE from 'three';
-import { openCutIn, shot, sideView, during, V } from './common.js';
+import { openCutIn, shot, sideView, during, debris, crackPoint, V } from './common.js';
 import { SHAPE } from '../vfx/effects.js';
 import { getCrackLines } from '../vfx/meshfx.js';
 
@@ -19,26 +19,6 @@ function crackle(fx, p, spread, width = 0.03) {
   const a = V(p.x + rnd(-spread, spread), p.y + rnd(-spread, spread), p.z + rnd(-spread, spread));
   const b = a.clone().add(V(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(spread * 1.6));
   fx.lightning.bolt(a, b, { width, life: 0.07, branches: 0, jag: 0.5 });
-}
-
-/** Chunks of floor thrown up (pos is on the floor). */
-function debris(fx, pos, count, speed) {
-  for (let i = 0; i < fx.n(count); i++) {
-    const a = Math.random() * Math.PI * 2, r = rnd(0.3, 1) * speed;
-    fx.alpha.emit({
-      pos: V(pos.x + rnd(-0.2, 0.2), pos.y + 0.06, pos.z + rnd(-0.2, 0.2)),
-      vel: V(Math.cos(a) * r * 0.6, rnd(0.6, 1) * speed * 1.4, Math.sin(a) * r * 0.4),
-      life: rnd(0.6, 1.0), size: [rnd(0.07, 0.15), 0.06], color: 0x6b5a48, color2: 0x3d3329, alpha: [1, 0.9],
-      gravity: 16, drag: 0.4, spin: rnd(-12, 12), shape: SHAPE.SQUARE,
-    });
-  }
-}
-
-/** World point on one of the crack lines of a crack decal at (x, gy, z) with turn rot and size. */
-function crackPoint(cx, gy, cz, rot, size, line, k, out) {
-  const p = line[k], c = Math.cos(rot), s = Math.sin(rot);
-  const u = p[0] * c - p[1] * s, v = p[0] * s + p[1] * c;
-  return out.set(cx + u * size, gy + 0.03, cz - v * size);
 }
 
 export default {

@@ -42,6 +42,59 @@ function strokeCracks(g, S, style, widthScale = 1) {
   }
 }
 
+// One long jagged crack (with a few short side branches) for crack lines that race across the floor.
+// Points in strip units: x 0..1 along the strip, y -0.5..0.5 across it, with a stroke width.
+let stripLine = null;
+function getStripLine() {
+  if (stripLine) return stripLine;
+  const main = [];
+  let y = 0;
+  for (let i = 0; i <= 18; i++) {
+    const x = 0.01 + (i / 18) * 0.98;
+    y = Math.max(-0.2, Math.min(0.2, y + (Math.random() - 0.5) * 0.22));
+    main.push([x, i === 0 || i === 18 ? y * 0.5 : y, 7.5 - 3.5 * (i / 18)]);
+  }
+  const branches = [];
+  for (let b = 0; b < 7; b++) {
+    const i = 2 + ((Math.random() * 15) | 0), [x0, y0] = main[i];
+    const up = Math.random() < 0.5 ? 1 : -1;
+    const pts = [[x0, y0, 3.5]];
+    let x = x0, yy = y0;
+    for (let k = 0; k < 3; k++) { x += 0.012 + Math.random() * 0.018; yy += up * (0.05 + Math.random() * 0.06); pts.push([x, Math.max(-0.42, Math.min(0.42, yy)), 3 - k * 0.8]); }
+    branches.push(pts);
+  }
+  stripLine = [main, ...branches];
+  return stripLine;
+}
+
+function strokeStrip(g, W, H, style, widthScale = 1) {
+  g.strokeStyle = style; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const pts of getStripLine()) {
+    for (let k = 1; k < pts.length; k++) {
+      g.lineWidth = Math.max(1, pts[k - 1][2] * widthScale);
+      g.beginPath();
+      g.moveTo(pts[k - 1][0] * W, (0.5 - pts[k - 1][1]) * H);
+      g.lineTo(pts[k][0] * W, (0.5 - pts[k][1]) * H);
+      g.stroke();
+    }
+  }
+}
+
+function stripTexture(glow) {
+  const W = 512, H = 64, c = makeCanvas(W, H), g = c.getContext('2d');
+  if (glow) {
+    g.shadowColor = 'rgba(255,255,255,1)'; g.shadowBlur = 8;
+    strokeStrip(g, W, H, 'rgba(255,255,255,0.25)', 2.2);
+    g.shadowBlur = 3;
+    strokeStrip(g, W, H, 'rgba(255,255,255,1)', 0.7);
+  } else {
+    strokeStrip(g, W, H, 'rgba(15,10,25,0.85)');
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 function decalTexture(kind) {
   const S = 256, c = makeCanvas(S, S), g = c.getContext('2d');
   g.translate(S / 2, S / 2);
@@ -73,6 +126,15 @@ function decalTexture(kind) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
+}
+
+/** Show the first fraction p of a crack strip: the strip grows in length and its texture is cut, not squeezed. */
+function setReveal(m, p) {
+  const f = m.userData.fx, uv = m.geometry.attributes.uv;
+  p = Math.max(0.001, p);
+  m.scale.set(f.len * p, f.width, 1);
+  uv.setX(1, p); uv.setX(3, p);
+  uv.needsUpdate = true;
 }
 
 class Pool {
@@ -125,7 +187,22 @@ export class MeshFX {
       m.renderOrder = 3;
       return m;
     });
-    this.all = [this.rings, this.spheres, this.domes, this.glows, this.decals, this.glowDecals];
+    // crack lines racing across the floor: a dark crack and its glowing twin, revealed from one end
+    const stripGeo = () => { const g = new THREE.PlaneGeometry(1, 1); g.translate(0.5, 0, 0); return g; };
+    const stripDark = stripTexture(false), stripGlow = stripTexture(true);
+    this.strips = new Pool(root, 2, () => {
+      const m = new THREE.Mesh(stripGeo(), new THREE.MeshBasicMaterial({ map: stripDark, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+      m.rotation.x = -Math.PI / 2;
+      m.renderOrder = 2;
+      return m;
+    });
+    this.glowStrips = new Pool(root, 2, () => {
+      const m = new THREE.Mesh(stripGeo(), addMat({ map: stripGlow, polygonOffset: true, polygonOffsetFactor: -3 }));
+      m.rotation.x = -Math.PI / 2;
+      m.renderOrder = 3;
+      return m;
+    });
+    this.all = [this.rings, this.spheres, this.domes, this.glows, this.decals, this.glowDecals, this.strips, this.glowStrips];
   }
 
   /** Expanding ring. axis: 'ground' (flat) or 'face' (faces camera along z) */
@@ -182,6 +259,25 @@ export class MeshFX {
     return m;
   }
 
+  /**
+   * A crack that races across the floor from (ax, az) to (bx, bz) over `grow` seconds (at a steady speed),
+   * with a glowing twin (colour may be brighter than 1 so it blooms) that fades over glowDur.
+   */
+  crackLine(ax, az, bx, bz, { y = 0, width = 0.6, dur = 6, grow = 0.3, glowDur = 1.5, color = [1.6, 0.55, 0.12] } = {}) {
+    const len = Math.hypot(bx - ax, bz - az), rot = Math.atan2(-(bz - az), bx - ax);
+    const place = (m, dy, kind, d) => {
+      m.position.set(ax, y + dy, az);
+      m.rotation.z = rot;
+      Object.assign(m.userData.fx, { dur: d, kind, opacity: 1, len, width, grow });
+      setReveal(m, grow ? 0 : 1);
+      return m;
+    };
+    const dark = place(this.strips.get(), 0.013, 'strip', dur);
+    const glow = place(this.glowStrips.get(), 0.017, 'glowStrip', glowDur);
+    glow.material.color.setRGB(color[0], color[1], color[2]);
+    return { dark, glow };
+  }
+
   update(dt) {
     for (const pool of this.all) {
       for (const m of pool.items) {
@@ -189,7 +285,11 @@ export class MeshFX {
         if (!f.active) continue;
         f.t += dt;
         const k = Math.min(1, f.t / f.dur);
-        if (f.kind === 'decal' || f.kind === 'glowDecal') {
+        if (f.kind === 'strip' || f.kind === 'glowStrip') {
+          if (f.grow) setReveal(m, Math.min(1, f.t / f.grow));
+          if (f.kind === 'strip') m.material.opacity = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+          else m.material.opacity = (k < 0.25 ? 1 : 1 - (k - 0.25) / 0.75) * (0.8 + Math.random() * 0.2);
+        } else if (f.kind === 'decal' || f.kind === 'glowDecal') {
           if (f.grow) m.scale.setScalar(f.size * (0.15 + 0.85 * (1 - Math.pow(1 - Math.min(1, f.t / f.grow), 3))));
           if (f.kind === 'decal') m.material.opacity = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
           // glow: bright while spreading, flickers like live electricity, then fades out

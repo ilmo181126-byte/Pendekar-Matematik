@@ -20,7 +20,7 @@ export const ROSTER = [
     color: '#ff4a2e', color2: '#ffc23d', sash: 0xd8261c,
     skin: 0xc98f62, hair: { type: 'headband', color: 0x141014, band: 0xe02a20 },
     eyes: '#5a2a10', gender: 'boy',
-    special: 'dragon', specialName: 'DRAGON FIRE BLAST!',
+    special: 'dragon', specialName: 'METEOR SMASH!',
   },
   {
     id: 'danial', nameKey: 'f_danial', descKey: 'fd_danial',

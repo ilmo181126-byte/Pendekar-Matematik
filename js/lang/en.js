@@ -23,7 +23,7 @@ export default {
   f_aisyah: 'Aisyah', f_mei: 'Mei Ling', f_arjun: 'Arjun', f_danial: 'Danial',
   fd_aisyah: 'Quick and nimble. Tornado kick!',
   fd_mei: 'A purple shadow, hard to follow.',
-  fd_arjun: 'The burning spirit of the dragon.',
+  fd_arjun: 'Fists of fire. Meteor smash!',
   fd_danial: 'Fast as lightning!',
 
   q_lcm: (a, b) => `LCM of ${a} and ${b} = ?`,

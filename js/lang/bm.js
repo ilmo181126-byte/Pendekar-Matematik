@@ -27,7 +27,7 @@ export default {
   f_aisyah: 'Aisyah', f_mei: 'Mei Ling', f_arjun: 'Arjun', f_danial: 'Danial',
   fd_aisyah: 'Pantas dan lincah. Tendangan puting beliung!',
   fd_mei: 'Bayang ungu yang sukar dikesan.',
-  fd_arjun: 'Semangat api naga yang membara.',
+  fd_arjun: 'Penumbuk berapi. Hentakan meteor!',
   fd_danial: 'Pantas seperti kilat!',
 
   // questions
