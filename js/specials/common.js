@@ -17,6 +17,15 @@ export function lowAngle(ctx, target, height = 0.45) {
   ctx.cam.setMode('special', { side: ctx.attacker.dir, target, height });
 }
 
+/**
+ * Cinematic camera shot (skipped in the select-screen preview): look at `target` from direction `from`,
+ * no closer than `dist`, keeping a fitX × fitY half-size box around the target on screen.
+ */
+export function shot(ctx, target, from, { dist = 3, fitX = 1, fitY = 1, minY = 0.1, lerp = 3.5 } = {}) {
+  if (ctx.preview) return;
+  ctx.cam.setMode('shot', { target, from, dist, fitX, fitY, minY, lerp });
+}
+
 export function sideView(ctx) { if (!ctx.preview) ctx.cam.setMode('side'); }
 
 /** Run fn(dt, t) every frame for `dur` seconds of game time. */

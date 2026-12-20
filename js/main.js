@@ -190,11 +190,13 @@ class App {
     if (!S?.fighter || S.previewing) return;
     const f = S.fighter;
     S.previewing = true;
-    f.root.rotation.y = Math.PI / 2; f.dir = 1;
-    f.root.position.x = -0.9; f.homeX = -0.9;
-    const dummy = { root: new THREE.Object3D(), chestPoint: (o = new THREE.Vector3()) => o.set(1.6, 0.85, 0), point: (n, o = new THREE.Vector3()) => o.set(1.6, 0.85, 0), state: 'idle' };
-    dummy.root.position.set(1.6, 0, 0);
     const spec = getSpecial(f.def.special);
+    // a special may pick its own start and target spot so the whole move stays in frame
+    const px = spec.previewAt?.x ?? -0.9, tx = spec.previewAt?.target ?? 1.6;
+    f.root.rotation.y = Math.PI / 2; f.dir = 1;
+    f.root.position.x = px; f.homeX = px;
+    const dummy = { root: new THREE.Object3D(), chestPoint: (o = new THREE.Vector3()) => o.set(tx, 0.85, 0), point: (n, o = new THREE.Vector3()) => o.set(tx, 0.85, 0), state: 'idle' };
+    dummy.root.position.set(tx, 0, 0);
     try {
       await spec.play({
         attacker: f, defender: dummy, side: 0, fx: this.world.fx, clock: this.clock, cam: previewCam(this.world.cam), overlay: this.overlay, cutin: this.cutin, audio: this.sfx,
@@ -202,6 +204,8 @@ class App {
       });
     } catch (e) { console.error(e); }
     f.root.position.x = 0; f.homeX = 0; f.airY = 0;
+    f.J.body.rotation.set(0, 0, 0); f.J.body.position.set(0, 0, 0);
+    f.anim.setBase('guard');
     f.pose('guard', 0.2);
     S.previewing = false;
   }

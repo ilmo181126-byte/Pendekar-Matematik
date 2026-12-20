@@ -166,8 +166,8 @@ export class Fighter {
     if (this.state === 'stumble') this.state = 'idle';
   }
 
-  /** Fly back, bounce, lie down, (optionally) get up. */
-  async knockdown({ getUp = true, ko = false, distance = 1.4 } = {}) {
+  /** Fly back (distance, arc height, flight seconds), bounce, lie down, (optionally) get up. */
+  async knockdown({ getUp = true, ko = false, distance = 1.4, arc = 0.9, fly = 0.5 } = {}) {
     const { clock, fx } = this.ctx;
     this.state = 'down';
     this.hitFlash(1);
@@ -178,8 +178,7 @@ export class Fighter {
     const startX = this.root.position.x;
     const endX = THREE.MathUtils.clamp(startX - this.dir * distance, -3.6, 3.6);
     // flight: rotate onto the back while arcing
-    const fly = 0.5;
-    this.moveTo(endX - this.dir * 0.0, fly, { ease: 'out', arc: 0.9, dust: false });
+    this.moveTo(endX, fly, { ease: 'out', arc, dust: false });
     await this._rotateBody(-Math.PI / 2, fly, 0.18);
     fx.landing(this.root.position);
     fx.dust(this.root.position, { count: 10, size: 0.7 });

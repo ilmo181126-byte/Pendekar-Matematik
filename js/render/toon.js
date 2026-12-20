@@ -27,19 +27,23 @@ export function toonMaterial(color, o = {}) {
     emissive: o.emissive ?? 0x000000, transparent: !!o.transparent, side: o.side ?? THREE.FrontSide,
   });
   const flash = o.flash || ZERO_FLASH;
+  // flash.charge: a fighter's electric-aura colour (bright rim + slight tint), black = off
+  if (!flash.charge) flash.charge = { value: new THREE.Color(0, 0, 0) };
   const rimMul = o.rim ?? 1;
   m.userData.flash = flash;
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uFlash = flash;
+    shader.uniforms.uCharge = flash.charge;
     shader.uniforms.uRimColor = sharedRim.color;
     shader.uniforms.uRimStrength = { value: sharedRim.strength.value * rimMul };
     m.userData.rimUniform = shader.uniforms.uRimStrength;
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uFlash;\nuniform vec3 uRimColor;\nuniform float uRimStrength;')
+      .replace('#include <common>', '#include <common>\nuniform float uFlash;\nuniform vec3 uCharge;\nuniform vec3 uRimColor;\nuniform float uRimStrength;')
       .replace('#include <opaque_fragment>', `
         float rimF = 1.0 - max(dot(normalize(normal), normalize(vViewPosition)), 0.0);
         rimF = smoothstep(0.55, 0.95, rimF);
         outgoingLight += uRimColor * rimF * uRimStrength;
+        outgoingLight += uCharge * (0.2 + rimF * 2.5);
         outgoingLight = mix(outgoingLight, vec3(1.6), uFlash);
         #include <opaque_fragment>`);
   };

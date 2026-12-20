@@ -27,7 +27,7 @@ export const ROSTER = [
     color: '#2e8cff', color2: '#8fe9ff', sash: 0x1f6fe0,
     skin: 0xe9b88e, hair: { type: 'short', color: 0x2b1d14 },
     eyes: '#1d4f9a', gender: 'boy',
-    special: 'thunder', specialName: 'THUNDER BLAST!',
+    special: 'thunder', specialName: 'THUNDER SLAM!',
   },
 ];
 

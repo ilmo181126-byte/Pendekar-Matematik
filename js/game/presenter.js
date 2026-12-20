@@ -178,21 +178,23 @@ export class Presenter {
     let knock = null;
     const ctx = {
       attacker: A, defender: D, side: o.p, fx: world.fx, clock, cam: world.cam, overlay, cutin, audio: sfx,
-      portrait: getPortrait(A.def.id, 'cutin'), preview: false,
+      portrait: getPortrait(A.def.id, 'cutin'), preview: false, ko: !!o.ko,
       addTicker: (fn) => world.addTicker(fn),
       dimScene: (on) => { overlay.dim(on, 0.5); world.gr.post.grade.uniforms.uDim.value = on ? 1 : 0; },
-      impact: () => {
+      // knock: optional { distance, arc, fly } for how far and high the opponent is thrown
+      impact: (knockOpts = {}) => {
         clock.hitStop(CONFIG.hitStopFrames + 3);
         world.cam.addShake(1.0);
         world.cam.punchIn(D.chestPoint(V()), 0.5);
-        overlay.bigText(t('specialHit'), { kind: 'special', color: A.def.color2, color2: A.def.color, sub: o.damage ? `-${o.damage} HP` : '', dur: 1500 });
+        // a finishing blow shows the K.O. banner instead
+        if (!o.ko) overlay.bigText(t('specialHit'), { kind: 'special', color: A.def.color2, color2: A.def.color, sub: o.damage ? `-${o.damage} HP` : '', dur: 1500 });
         overlay.damage(D.chestPoint(V()).add(V(0, 0.6, 0)), world.cam.camera, '-' + o.damage, { big: true, color: A.def.color2 });
         this.setHp(1 - o.p, o.snap[1 - o.p].hp);
         world.arena.cheer(1.2);
         sfx.play('cheer', { pan: 0 });
         this.vibrate(90);
-        if (o.ko) { knock = this.koPromise = this.koSequence(o.p, D); return knock; }
-        knock = D.knockdown({ getUp: true });
+        if (o.ko) { knock = this.koPromise = this.koSequence(o.p, D, knockOpts); return knock; }
+        knock = D.knockdown({ getUp: true, ...knockOpts });
         return Promise.resolve();
       },
     };
@@ -217,7 +219,7 @@ export class Presenter {
   }
 
   // ---------- KO ----------
-  async koSequence(winnerP, loser) {
+  async koSequence(winnerP, loser, knockOpts = {}) {
     const { world, clock, sfx, overlay } = this.s;
     this.s.panels.forEach((p) => p && p.setHardLock(true, 'locked'));
     clock.scale = CONFIG.koSlowMo;
@@ -227,7 +229,7 @@ export class Presenter {
     overlay.bigText(t('ko'), { kind: 'ko', color: '#ffe14d', color2: '#ff3b3b', dur: 2600 });
     overlay.flash('#ffffff', 300, 0.7);
     this.vibrate(200);
-    await loser.knockdown({ getUp: false, ko: true, distance: 1.7 });
+    await loser.knockdown({ getUp: false, ko: true, distance: 1.7, ...knockOpts });
     clock.scale = 1;
   }
 
