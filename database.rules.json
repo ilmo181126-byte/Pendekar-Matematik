@@ -25,6 +25,7 @@
           "arena": { ".validate": "newData.isString() && newData.val().length < 20" },
           "timer": { ".validate": "newData.isBoolean()" },
           "screen": { ".validate": "newData.isBoolean()" },
+          "specialAttack": { ".validate": "newData.isBoolean()" },
           "$other": { ".validate": false }
         },
         "match": {

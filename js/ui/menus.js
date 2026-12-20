@@ -12,7 +12,7 @@ export function titleScreen(app) {
   const el = showScreen(`
     <div class="corner-btns">
       <button type="button" class="round-btn" data-act="howto" aria-label="${esc(t('howTo'))}">?</button>
-      <button type="button" class="round-btn" data-act="settings" aria-label="${esc(t('settings'))}">⚙</button>
+      <button type="button" class="round-btn pill" data-act="settings">⚙ ${esc(t('settings'))}</button>
     </div>
     <div class="logo">
       <h1><span>Pendekar</span><span>Matematik</span><i class="shine"></i></h1>
@@ -31,28 +31,42 @@ export function titleScreen(app) {
   });
 }
 
+/** Settings: how to play, the game rules (attack during specials, round timer), then display and sound. */
 export function settingsModal(app) {
   const q = settings.quality;
+  const toggle = (k, label) => `<div class="set-row"><span>${esc(label)}</span><button type="button" class="toggle ${settings[k] ? 'on' : ''}" data-k="${k}" aria-label="${esc(label)}" aria-pressed="${settings[k] ? 'true' : 'false'}"></button></div>`;
+  const saHint = () => t(settings.specialAttack ? 'specialAttackOnHint' : 'specialAttackOffHint');
   const body = `
+    <button type="button" class="btn small set-howto" data-act="howto">❓ ${esc(t('howTo'))}</button>
+    <h3>${esc(t('secGame'))}</h3>
+    ${toggle('specialAttack', t('specialAttack'))}
+    <div class="set-hint" data-hint="specialAttack">${esc(saHint())}</div>
+    <div class="set-row"><span>${esc(t('roundTimer'))}</span>${chips('timer', [{ value: 'off', label: '∞ ' + t('timerOff') }, { value: 'on', label: `⏱ ${CONFIG.roundTimerSec} ${t('seconds')}` }], settings.timer ? 'on' : 'off')}</div>
+    <div class="set-hint">${esc(t('onlineRulesHint'))}</div>
+    <h3>${esc(t('secDisplay'))}</h3>
     <div class="set-row"><span>${esc(t('language'))}</span>${chips('lang', [{ value: 'bm', label: 'BM' }, { value: 'en', label: 'EN' }], getLang())}</div>
     <div class="set-row"><span>${esc(t('graphics'))}</span>${chips('quality', [{ value: 'auto', label: t('qAuto') }, { value: 'tinggi', label: t('qTinggi') }, { value: 'sederhana', label: t('qSederhana') }, { value: 'rendah', label: t('qRendah') }], q)}</div>
-    <div class="set-row"><span>${esc(t('music'))}</span><button type="button" class="toggle ${settings.music ? 'on' : ''}" data-k="music"></button></div>
-    <div class="set-row"><span>${esc(t('sound'))}</span><button type="button" class="toggle ${settings.sound ? 'on' : ''}" data-k="sound"></button></div>
-    <div class="set-row"><span>${esc(t('vibration'))}</span><button type="button" class="toggle ${settings.vibration ? 'on' : ''}" data-k="vibration"></button></div>
+    ${toggle('music', t('music'))}
+    ${toggle('sound', t('sound'))}
+    ${toggle('vibration', t('vibration'))}
     <div class="msg" style="font-size:12px">v${CONFIG.version}</div>`;
-  const p = modal(t('settings'), body, [{ label: t('close'), value: true }], { dismiss: true });
+  const p = modal('⚙ ' + t('settings'), body, [{ label: t('close'), value: true }], { dismiss: true });
   const root = document.querySelector('#modal-root .modal-wrap:last-child');
+  root.querySelector('[data-act="howto"]').addEventListener('click', () => howToModal());
   wireChips(root, (g, v) => {
     if (g === 'lang') { app.setLanguage(v); }
     if (g === 'quality') { settings.quality = v; app.gr.setQuality(v); saveSettings(); }
+    if (g === 'timer') { settings.timer = v === 'on'; saveSettings(); }
   });
   root.querySelectorAll('.toggle').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.k;
     settings[k] = !settings[k];
     b.classList.toggle('on', settings[k]);
+    b.setAttribute('aria-pressed', settings[k] ? 'true' : 'false');
     saveSettings();
-    app.applyAudioSettings();
+    if (k === 'music' || k === 'sound') app.applyAudioSettings();
     if (k === 'vibration' && settings[k]) app.vibrate(40);
+    if (k === 'specialAttack') root.querySelector('[data-hint="specialAttack"]').textContent = saHint();
   }));
   return p.then(() => app.refreshScreen && app.refreshScreen());
 }

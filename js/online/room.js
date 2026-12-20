@@ -35,7 +35,8 @@ export function makeCode() {
 }
 const cleanCode = (s) => (s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CONFIG.roomCodeLength);
 const myName = (slot) => settings.onlineName || t(slot === 'p2' ? 'player2' : 'player1');
-const settingsLine = (S) => `${esc(t(getArena(S.arena).nameKey))} · ${esc(t('t_' + S.topic))} · ${esc(t('l_' + S.level))} · ${S.timer ? '⏱ ' + CONFIG.roundTimerSec + 's' : '∞'}`;
+const settingsLine = (S) => `${esc(t(getArena(S.arena).nameKey))} · ${esc(t('t_' + S.topic))} · ${esc(t('l_' + S.level))} · ${S.timer ? '⏱ ' + CONFIG.roundTimerSec + 's' : '∞'}${S.specialAttack ? ' · ⚔ ' + esc(t('specialAttackShort')) : ''}`;
+const deniedErr = (e) => /permission[_ -]denied/i.test(String(e?.code || '') + ' ' + String(e?.message || e));
 const testBadge = () => (wantedTransport() === 'local' ? `<div class="test-badge">${esc(t('testTransport'))}</div>` : '');
 // a seat counts as present unless its phone has gone offline
 const here = (p) => !!p && p.online !== false;
@@ -117,7 +118,8 @@ async function createRoom(app, big) {
   try {
     const tr = await connect();
     const s = settings.setup;
-    const S = { topic: s.topic, level: s.level, arena: s.arena, timer: !!settings.timer };
+    // "attack during specials" is stored only when on, so rooms keep working with older database rules
+    const S = { topic: s.topic, level: s.level, arena: s.arena, timer: !!settings.timer, ...(settings.specialAttack ? { specialAttack: true } : {}) };
     const room = big
       ? { host: tr.uid, status: 'lobby', createdAt: tr.serverTimestamp(), screenOnline: true, settings: { ...S, screen: true } }
       : {
@@ -134,9 +136,10 @@ async function createRoom(app, big) {
     await enterRoom(app, tr, code, big ? 'screen' : 'p1', big);
   } catch (e) {
     console.error(e);
-    // the big screen needs the newer database rules: say so plainly
-    const rules = big && /permission[_ -]denied/i.test(String(e?.code || '') + ' ' + String(e?.message || e));
-    modal(t(big ? 'bigScreen' : 'createRoom'), `<p>${esc(rules ? t('errRulesScreen') : errText(e))}</p>`, [{ label: t('close'), value: 1 }]);
+    // the big screen and "attack during specials" need the newer database rules: say so plainly
+    const denied = deniedErr(e);
+    const msg = denied && big ? t('errRulesScreen') : denied && settings.specialAttack ? t('errRulesSpecial') : errText(e);
+    modal(t(big ? 'bigScreen' : 'createRoom'), `<p>${esc(msg)}</p>`, [{ label: t('close'), value: 1 }]);
   }
 }
 export const hostCreate = (app) => createRoom(app, false);
@@ -530,16 +533,23 @@ export class RoomSession {
       <h3>${esc(t('level'))}</h3>
       ${chips('level', LEVELS.map((l) => ({ value: l, label: t('l_' + l) })), S.level)}
       <h3>${esc(t('roundTimer'))}</h3>
-      ${chips('timer', [{ value: 'off', label: '∞ ' + t('timerOff') }, { value: 'on', label: `⏱ ${CONFIG.roundTimerSec} ${t('seconds')}` }], S.timer ? 'on' : 'off')}`;
+      ${chips('timer', [{ value: 'off', label: '∞ ' + t('timerOff') }, { value: 'on', label: `⏱ ${CONFIG.roundTimerSec} ${t('seconds')}` }], S.timer ? 'on' : 'off')}
+      <h3>${esc(t('specialAttack'))}</h3>
+      ${chips('specialAttack', [{ value: 'off', label: '🛡 ' + t('saWait') }, { value: 'on', label: '⚔ ' + t('saAttack') }], S.specialAttack ? 'on' : 'off')}`;
     const p = modal(t('roomSettings'), body, [{ label: '✔ ' + t('save'), value: 'save', cls: 'green' }, { label: t('back'), value: 'cancel', cls: 'ghost' }], { dismiss: 'cancel' });
-    wireChips(document.querySelector('#modal-root .modal-wrap:last-child'), (g, v) => { if (g === 'timer') S.timer = v === 'on'; else S[g] = v; });
+    wireChips(document.querySelector('#modal-root .modal-wrap:last-child'), (g, v) => { if (g === 'timer' || g === 'specialAttack') S[g] = v === 'on'; else S[g] = v; });
     if ((await p) !== 'save' || this.disposed) return;
     try {
-      await this.tr.update(this.path('settings'), { arena: S.arena, topic: S.topic, level: S.level, timer: !!S.timer });
+      // "attack during specials" off is stored as no key at all (works with older database rules)
+      await this.tr.update(this.path('settings'), { arena: S.arena, topic: S.topic, level: S.level, timer: !!S.timer, specialAttack: S.specialAttack ? true : null });
       Object.assign(settings.setup, { arena: S.arena, topic: S.topic, level: S.level });
       settings.timer = !!S.timer;
+      settings.specialAttack = !!S.specialAttack;
       saveSettings();
-    } catch (e) { console.warn(e); }
+    } catch (e) {
+      console.warn(e);
+      modal(t('roomSettings'), `<p>${esc(deniedErr(e) && S.specialAttack ? t('errRulesSpecial') : errText(e))}</p>`, [{ label: t('close'), value: 1 }]);
+    }
   }
 
   /** Screen: results → lobby (after a while, or on "Seterusnya"). */

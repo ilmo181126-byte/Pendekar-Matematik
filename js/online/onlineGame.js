@@ -78,6 +78,7 @@ export class OnlineGame {
     this.unsubs.forEach((u) => u()); this.unsubs = [];
     app.world.fx.clear(); app.overlay.clear();
     this.hud.presenter.reset();
+    this.hud.presenter.waitDuringSpecial = !this.room.settings.specialAttack; // the room's rule, same on every device
     this.hud.panels.forEach((p) => p && p.reset && p.reset());
     if (this.panel) app.input.bindOnline(this.panel); else app.input.disable();
     // a phone is "not ready" again once its fight starts, so the big screen waits for a new "Ready" next time

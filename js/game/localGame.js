@@ -39,6 +39,7 @@ export class LocalGame {
     app.world.resetFighters();
     app.world.cam.setMode('side');
     this.hud.presenter.reset();
+    this.hud.presenter.waitDuringSpecial = !settings.specialAttack;
     this.now = 0;
     this.match = new Match({ timerSec: settings.timer ? CONFIG.roundTimerSec : 0, now: 0 });
     this.streams = [new QuestionStream(cfg.topic, cfg.level), new QuestionStream(cfg.topic, cfg.level)];

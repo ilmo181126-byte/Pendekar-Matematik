@@ -1,6 +1,6 @@
 # Pendekar Matematik
 
-A 3D maths fighting game for school pupils. Two chibi *pesilat* face off on a silat mat, and you attack by answering maths questions. Answer correctly to attack, fill your **SPECIAL MOVE ENERGY**, then unleash a special move. While a special move plays, both players wait, so nobody can line up attacks behind it.
+A 3D maths fighting game for school pupils. Two chibi *pesilat* face off on a silat mat, and you attack by answering maths questions. Answer correctly to attack, fill your **SPECIAL MOVE ENERGY**, then unleash a special move. While a special move plays, both players wait, so nobody can line up attacks behind it (you can switch this off in **⚙ Tetapan → Serang semasa jurus istimewa**).
 
 - **Satu Peranti** (one device): two players share one screen, or play against the **Komputer**.
 - **Dalam Talian** (online): play on two devices with a 6-letter room code, using Firebase Realtime Database (set it up yourself, see below).
@@ -66,7 +66,7 @@ Online mode uses **Firebase Realtime Database** with **Anonymous sign-in**. Unti
    - only the host writes the room settings, status and match state (the host is the referee),
    - in a Skrin Besar room the screen is the host, and both seats start empty: a phone can take only a free seat, and only the screen can free a seat.
 
-   **Set up online mode before Skrin Besar was added?** The rules have changed since then, so paste [`database.rules.json`](database.rules.json) into the **Rules** tab again and click **Publish**. Until you do, **Skrin Besar** shows *"Firebase menolak Skrin Besar…"*, and two-phone rooms keep working.
+   **Set up online mode before Skrin Besar was added?** The rules have changed since then (Skrin Besar, and the *Serang semasa jurus istimewa* setting), so paste [`database.rules.json`](database.rules.json) into the **Rules** tab again and click **Publish**. Until you do, **Skrin Besar** and rooms with *Serang semasa jurus istimewa* switched on show *"Firebase menolak…"*, and other two-phone rooms keep working.
 5. **Register a web app.** Go to **Project settings** (the gear icon) **→ General → Your apps**, click the **`</>`** (Web) icon, give it a nickname, and do **not** tick Firebase Hosting. Firebase shows a `firebaseConfig` object.
 6. **Fill in the config.** Copy `apiKey`, `authDomain`, `databaseURL`, `projectId` and `appId` into `js/online/firebase-config.js`. The `databaseURL` is shown at the top of the Realtime Database page, and looks like `https://<project>-default-rtdb.<region>.firebasedatabase.app`.
 7. **Authorise your domain.** Go to **Authentication → Settings → Authorized domains → Add domain**, and add `<your-user>.github.io` (`localhost` is already there).
@@ -84,6 +84,7 @@ The Firebase SDK (version 10.14.1) loads from Google's CDN through the import ma
 - Each device makes its own questions and checks its own answers, then sends **events** (answer, special move, leave) stamped with the **server time**.
 - The host is the **referee**. It applies the same rules as one-device mode, decides clashes (both correct within 1 second) by server timestamp, and writes the official outcomes. Both devices play the same outcomes.
 - While a special move plays, both players' answer buttons are locked, and the other player sees *"Lawan guna JURUS ISTIMEWA! Tunggu sekejap..."*. Each device locks as soon as it hears of the special, so an answer tapped a fraction of a second before that still counts.
+- The room uses the settings of the player who creates it: arena, topic, level, round timer and **Serang semasa jurus istimewa** (attack during special moves). Every device follows the same rules.
 - **Presence**: if a player disconnects, the other sees *"Lawan terputus... menunggu (20)"*. Refreshing the page or reopening the link with the same code rejoins the match. After 20 seconds the remaining player wins.
 
 ### Skrin Besar (projector or TV)
@@ -96,8 +97,19 @@ For a class: one computer shows the fight on the projector, and two pupils play 
 4. After the match the screen shows the results and goes back to its lobby after a few seconds (or tap **⏭ Seterusnya**). The **room code stays the same**. A pupil who taps **Keluar Bilik** frees the seat for the next pupil, and one who taps **Main Lagi** stays for the next fight, so the winner can stay on.
 
 - The screen is the referee. If a phone disconnects, the screen waits 20 seconds, gives the match to the other player and frees the seat. If the screen disconnects, the phones wait for it to come back.
-- On the screen, **✖** on a seat frees that seat, **⚙ Tetapan Bilik** changes the arena, topic, level and timer between fights, and **✖ Tutup Bilik** closes the room.
+- On the screen, **✖** on a seat frees that seat, **⚙ Tetapan Bilik** changes the arena, topic, level, timer and *attack during special moves* between fights, and **✖ Tutup Bilik** closes the room.
 - If the screen page is refreshed, it opens the same room again as the screen.
+
+## Settings
+
+Tap **⚙ Tetapan** at the top right of the title screen:
+
+- **❓ Cara Bermain**: how to play.
+- **Serang semasa jurus istimewa** (attack during special moves): off by default, so both players wait while a special move plays. Switch it on to let the other player keep answering and attacking during a special move.
+- **Masa Pusingan** (round timer): no limit, or 90 seconds.
+- **Bahasa** (BM/EN), **Grafik** (graphics quality, see below), **Muzik**, **Bunyi** (sound) and **Getaran** (vibration).
+
+Online, the room uses the settings of the player who creates it.
 
 ## Controls
 

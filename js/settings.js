@@ -4,6 +4,7 @@ const KEY = 'pendekar-matematik:settings';
 const DEFAULTS = {
   lang: 'bm', quality: 'auto', music: true, sound: true, vibration: true,
   timer: false,
+  specialAttack: false, // true: the other player may keep answering (and attacking) while a special plays
   setup: {
     p1: { name: '', fighter: 'aisyah' },
     p2: { name: '', fighter: 'arjun', cpu: false },
