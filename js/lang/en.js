@@ -108,7 +108,7 @@ export default {
   bigScreen: 'Big Screen',
   bigScreenDesc: 'For a projector: two players join with their phones, this screen shows the fight.',
   joinWithPhone: 'Join with your phone',
-  screenHow: 'Scan the QR code, or open this site → Online → Join Room and type the code.',
+  screenHow: 'Scan the QR code, or open the game on your phone → Online → Join Room and type the code.',
   seatEmpty: 'Empty — join now!',
   waitTwo: 'Waiting for 2 players to join...',
   waitOther: 'Waiting for one more player...',

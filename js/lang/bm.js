@@ -120,7 +120,7 @@ export default {
   bigScreen: 'Skrin Besar',
   bigScreenDesc: 'Untuk projektor: dua pemain sertai dengan telefon, skrin ini menunjukkan pertarungan.',
   joinWithPhone: 'Sertai dengan telefon',
-  screenHow: 'Imbas kod QR, atau buka laman ini → Dalam Talian → Sertai Bilik dan taip kod.',
+  screenHow: 'Imbas kod QR, atau buka permainan di telefon → Dalam Talian → Sertai Bilik dan taip kod.',
   seatEmpty: 'Kosong — sertai sekarang!',
   waitTwo: 'Menunggu 2 pemain menyertai...',
   waitOther: 'Menunggu seorang lagi pemain...',

@@ -425,14 +425,12 @@ export class RoomSession {
     const both = n === 2 && KEYS.every((k) => here(P[k]) && P[k].ready);
     const status = n === 0 ? t('waitTwo') : n === 1 ? t('waitOther') : both ? t('startingSoon') : t('pressReady');
     const link = shareLink(this.code);
-    const shortLink = link.replace(/^https?:\/\//, '').replace(/\?.*$/, '');
     const el = showScreen(`
       <div class="sl-top glass">
         <img class="sl-qr" data-qr alt="">
         <div class="sl-join">
           <div class="sl-title">📱 ${esc(t('joinWithPhone'))}</div>
           <div class="sl-how">${esc(t('screenHow'))}</div>
-          <div class="sl-url">${esc(shortLink)}</div>
           <div class="sl-codelbl">${esc(t('roomCode'))}</div>
           <div class="room-code sl-code">${esc(this.code)}</div>
         </div>
