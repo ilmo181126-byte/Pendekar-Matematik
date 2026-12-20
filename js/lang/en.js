@@ -33,6 +33,7 @@ export default {
   answering: 'Answering...',
   specialActive: '⚡ SPECIAL MOVE!',
   locked: 'Wait...',
+  defendMsg: "⚡ Your opponent's SPECIAL MOVE!\nWait a moment...",
   question: 'Question',
   score: 'Score',
   specialEnergy: 'SPECIAL MOVE ENERGY',
@@ -68,6 +69,7 @@ export default {
     'If both players are correct within 1 second, the attacks clash — no damage.',
     'Wrong answer = your buttons lock for 1.5 seconds.',
     '5 correct answers fill your energy. Press SPECIAL MOVE! for a -20 HP strike.',
+    'While a special move plays, both players wait until it is over.',
     'Keyboard: P1 Q W / A S, special E. P2 O P / K L, special I.',
   ],
 

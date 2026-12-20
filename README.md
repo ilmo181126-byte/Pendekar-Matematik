@@ -1,6 +1,6 @@
 # Pendekar Matematik
 
-A 3D maths fighting game for school pupils. Two chibi *pesilat* face off on a silat mat, and you attack by answering maths questions. Answer correctly to attack, fill your **SPECIAL MOVE ENERGY**, then unleash a special move.
+A 3D maths fighting game for school pupils. Two chibi *pesilat* face off on a silat mat, and you attack by answering maths questions. Answer correctly to attack, fill your **SPECIAL MOVE ENERGY**, then unleash a special move. While a special move plays, both players wait, so nobody can line up attacks behind it.
 
 - **Satu Peranti** (one device): two players share one screen, or play against the **Komputer**.
 - **Dalam Talian** (online): play on two devices with a 6-letter room code, using Firebase Realtime Database (set it up yourself, see below).
@@ -83,6 +83,7 @@ The Firebase SDK (version 10.14.1) loads from Google's CDN through the import ma
 - The **host** (the player who creates the room) is player 1 on the left, and the guest is player 2 on the right.
 - Each device makes its own questions and checks its own answers, then sends **events** (answer, special move, leave) stamped with the **server time**.
 - The host is the **referee**. It applies the same rules as one-device mode, decides clashes (both correct within 1 second) by server timestamp, and writes the official outcomes. Both devices play the same outcomes.
+- While a special move plays, both players' answer buttons are locked, and the other player sees *"Lawan guna JURUS ISTIMEWA! Tunggu sekejap..."*. Each device locks as soon as it hears of the special, so an answer tapped a fraction of a second before that still counts.
 - **Presence**: if a player disconnects, the other sees *"Lawan terputus... menunggu (20)"*. Refreshing the page or reopening the link with the same code rejoins the match. After 20 seconds the remaining player wins.
 
 ### Skrin Besar (projector or TV)

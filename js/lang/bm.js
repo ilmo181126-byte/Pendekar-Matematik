@@ -39,6 +39,7 @@ export default {
   answering: 'Menjawab...',
   specialActive: '⚡ JURUS ISTIMEWA!',
   locked: 'Tunggu...',
+  defendMsg: '⚡ Lawan guna JURUS ISTIMEWA!\nTunggu sekejap...',
   question: 'Soalan',
   score: 'Skor',
   specialEnergy: 'SPECIAL MOVE ENERGY',
@@ -78,6 +79,7 @@ export default {
     'Jika kedua-dua pemain betul dalam 1 saat, serangan bertembung — tiada kecederaan.',
     'Jawapan salah = butang dikunci 1.5 saat.',
     '5 jawapan betul mengisi tenaga. Tekan SPECIAL MOVE! untuk serangan -20 HP.',
+    'Semasa jurus istimewa, kedua-dua pemain berhenti menjawab sehingga jurus itu tamat.',
     'Papan kekunci: P1 Q W / A S, jurus E. P2 O P / K L, jurus I.',
   ],
 

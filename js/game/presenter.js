@@ -20,6 +20,7 @@ export class Presenter {
     this.shownHp = [CONFIG.maxHp, CONFIG.maxHp];
     this.onFinished = null;  // (endOutcome) => void
     this.ended = false;
+    this.specialsLeft = 0;   // specials handed in but not finished playing (both players wait meanwhile)
   }
 
   reset() {
@@ -28,6 +29,7 @@ export class Presenter {
     this.s.clock.scale = 1;
     this.shownHp = [CONFIG.maxHp, CONFIG.maxHp];
     this.ended = false; this.koPromise = null;
+    this.specialsLeft = 0;
     this.s.overlay.dim(false);
   }
 
@@ -63,7 +65,8 @@ export class Presenter {
       case 'attack': this.queue.push(() => this.attack(o), 'attack'); break;
       case 'clash': this.queue.push(() => this.clash(o), 'clash'); break;
       case 'special':
-        panels[o.p] && panels[o.p].setHardLock(true, 'special');
+        // nobody answers while a special plays: answers given meanwhile would only line up attacks behind it
+        if (this.specialsLeft++ === 0) this.lockForSpecial(o.p);
         this.queue.push(() => this.special(o), 'special');
         break;
       case 'end': this.ended = true; this.queue.push(() => this.end(o), 'end'); break;
@@ -72,6 +75,13 @@ export class Presenter {
   }
 
   vibrate(ms) { this.s.vibrate && this.s.vibrate(ms); }
+
+  /** Player p's special: p's panel shows it, the other player's panel waits. */
+  lockForSpecial(p) {
+    const { panels } = this.s;
+    panels[p] && panels[p].setHardLock(true, 'special');
+    panels[1 - p] && panels[1 - p].setHardLock(true, 'defend');
+  }
 
   setHp(p, hp) {
     this.shownHp[p] = hp;
@@ -171,7 +181,9 @@ export class Presenter {
   async special(o) {
     const { world, clock, sfx, overlay, cutin, panels } = this.s;
     const A = this.F[o.p], D = this.F[1 - o.p];
+    const gen = this.queue.generation;
     while (D.state === 'down' || A.state === 'down' || A.state === 'attack') await clock.wait(0.1);
+    this.lockForSpecial(o.p); // again: the other player's special may have played just before this one
     A.state = 'special';
     world.arena.cheer(0.3);
     const spec = getSpecial(A.def.special);
@@ -203,9 +215,14 @@ export class Presenter {
       world.cam.setMode('side');
       A.state = 'idle';
       A.setFace('focus');
-      if (!this.ended) panels[o.p] && panels[o.p].setHardLock(false);
     }
-    if (knock) await knock;
+    try { if (knock) await knock; } finally {
+      // both players answer again together, once the special is over and the fallen fighter is back up
+      if (gen === this.queue.generation) {
+        this.specialsLeft = Math.max(0, this.specialsLeft - 1);
+        if (!this.ended && this.specialsLeft === 0) panels.forEach((pn) => pn && pn.setHardLock(false));
+      }
+    }
   }
 
   /** Debug: play any special visually from player p (no damage). */

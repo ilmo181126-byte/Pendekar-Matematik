@@ -159,13 +159,19 @@ class OpponentBar {
     this.eFill = el.querySelector('.ob-energy .fill');
     this.hpText = el.querySelector('.ob-hptext');
     this.statusEl = el.querySelector('.ob-status');
-    this.hp = CONFIG.maxHp; this.ghost = CONFIG.maxHp; this.status = 'answering';
+    this.hp = CONFIG.maxHp; this.ghost = CONFIG.maxHp; this.status = 'answering'; this.energy = 0;
     this.setHp(CONFIG.maxHp); this.setStatus('answering');
     this.eFill.style.width = '0%';
   }
   setStats(p) {
+    this.energy = p.energy;
     this.eFill.style.width = p.energy + '%';
-    this.statusEl.textContent = this.status === 'special' ? t('specialActive') : (p.energy >= 100 ? '⚡ 100%' : t('answering'));
+    this.statusEl.textContent = this.statusText();
+  }
+  statusText() {
+    if (this.status === 'special') return t('specialActive');
+    if (this.status === 'defend') return t('locked');
+    return this.energy >= 100 ? '⚡ 100%' : t('answering');
   }
   setHp(hp) {
     this.hp = hp;
@@ -175,9 +181,9 @@ class OpponentBar {
     this.hpText.textContent = Math.round(pct) + '%';
     this.delay = 0.45;
   }
-  setStatus(s) { this.status = s; this.statusEl.textContent = s === 'special' ? t('specialActive') : t('answering'); }
-  reset() { this.setHp(CONFIG.maxHp); this.ghost = CONFIG.maxHp; this.eFill.style.width = '0%'; this.setStatus('answering'); }
-  setHardLock(on, status) { this.setStatus(on && status === 'special' ? 'special' : 'answering'); }
+  setStatus(s) { this.status = s; this.statusEl.textContent = this.statusText(); }
+  reset() { this.setHp(CONFIG.maxHp); this.ghost = CONFIG.maxHp; this.energy = 0; this.eFill.style.width = '0%'; this.setStatus('answering'); }
+  setHardLock(on, status) { this.setStatus(on && (status === 'special' || status === 'defend') ? status : 'answering'); }
   refreshText() { this.setStatus(this.status); }
   update(dt) {
     if (this.ghost > this.hp) {

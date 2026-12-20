@@ -54,6 +54,8 @@ export class PlayerPanel {
     row3.append(this.qNum, this.scoreEl);
     this.qEl = h('div', 'pn-question');
     const ans = h('div', 'pn-answers');
+    this.defendEl = h('div', 'pn-defend'); // over the answers while the other player's special plays
+    ans.append(this.defendEl);
     this.btns = [];
     for (let i = 0; i < 4; i++) {
       const b = h('button', 'pn-ans'); b.type = 'button';
@@ -82,6 +84,7 @@ export class PlayerPanel {
     this.energyLabel.textContent = t('specialEnergy');
     this.specialBtn.textContent = t('specialBtn');
     this.setStatus(this.status || 'answering');
+    this.defendEl.textContent = t('defendMsg');
     this.qNum.textContent = `${t('question')} #${this.question ? this.question.number : 0}`;
     this.scoreEl.innerHTML = `${t('score')} <b>${Math.round(this.scoreShown)}</b>`;
     if (this.question) this.qEl.textContent = questionText(this.question);
@@ -90,7 +93,7 @@ export class PlayerPanel {
 
   setStatus(s) {
     this.status = s;
-    this.statusEl.textContent = s === 'special' ? t('specialActive') : s === 'locked' ? t('locked') : t('answering');
+    this.statusEl.textContent = s === 'special' ? t('specialActive') : s === 'locked' || s === 'defend' ? t('locked') : t('answering');
     this.statusEl.classList.toggle('special', s === 'special');
   }
 
@@ -144,6 +147,7 @@ export class PlayerPanel {
     const locked = this.hardLock || performance.now() < this.lockedUntil;
     this.el.classList.toggle('locked', locked);
     this.el.classList.toggle('dimmed', this.hardLock && this.status === 'special');
+    this.el.classList.toggle('defend', this.hardLock && this.status === 'defend');
   }
 
   // ---- special ----
