@@ -33,7 +33,7 @@ Useful URL options:
 | `?debug=1` | Debug panel: FPS counter, quality, fill energy, trigger each special, force a KO |
 | `?transport=local` | Online mode with the **local test transport**: open the game in **two tabs of the same browser** (three for Skrin Besar: the screen and two "phones") to test create, join, lobby, match, rematch, disconnect and rejoin, with no Firebase |
 | `?nosw=1` | Do not register the service worker (handy while editing files) |
-| `?room=ABC234` | Open the join screen with the code filled in (this is the share link) |
+| `?room=ABC234` | Join that room straight away (this is the share link, and what the Skrin Besar QR code opens) |
 
 > Tip: while you edit files, use `?nosw=1` or a private window so the service worker does not serve you an older copy. The worker is network-first, so a normal reload already fetches the newest files whenever the server can be reached.
 
