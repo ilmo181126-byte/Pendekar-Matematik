@@ -6,6 +6,8 @@ import { CONFIG } from '../config.js';
 const C = CONFIG.camera;
 const tmp = new THREE.Vector3();
 
+const SPECIAL_DIST = Math.hypot(2.6, 3.4); // special-move camera distance on wide screens
+
 export class CameraRig {
   constructor() {
     this.camera = new THREE.PerspectiveCamera(C.fov, 1, 0.1, 400);
@@ -73,8 +75,12 @@ export class CameraRig {
       lerpK = this.mode === 'title' ? 2 : 5;
     } else if (this.mode === 'special') {
       const s = this.special;
-      wantLook.copy(s.target).add(tmp.set(0, 0.6, 0));
-      wantPos.set(s.target.x - s.side * 2.6, s.height + Math.sin(t * 0.8) * 0.05, s.target.z + 3.4 + this.joySmooth.x * 2);
+      // dramatic low angle close to the fighters; on narrow (portrait) screens pull back along the
+      // same direction so both fighters and the effect still fit across the screen
+      const tan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2);
+      const f = Math.max(1, 1.7 * this.view.fullH / (tan * this.view.W * SPECIAL_DIST));
+      wantLook.copy(s.target).add(tmp.set(0, 0.6 + (f - 1) * 0.12, 0));
+      wantPos.set(s.target.x - s.side * 2.6 * f, s.height + (f - 1) * 0.3 + Math.sin(t * 0.8) * 0.05, s.target.z + 3.4 * f + this.joySmooth.x * 2);
       lerpK = 3.5;
     } else if (this.mode === 'orbit') {
       const o = this.orbit;

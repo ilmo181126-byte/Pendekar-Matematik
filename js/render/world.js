@@ -118,9 +118,13 @@ export class World {
     }
     // camera follows the fighters
     if (this.fighters[0] && this.fighters[1] && this.cam.mode !== 'showroom') {
-      const a = this.fighters[0].root.position.x, b = this.fighters[1].root.position.x;
-      this.cam.focus.x += ((a + b) / 2 * 0.6 - this.cam.focus.x) * Math.min(1, realDt * 3);
-      this.cam.spanX = Math.max(3, Math.abs(a - b));
+      // a knocked-down fighter's body lies behind its feet, so include it in the frame
+      const ext = (f) => { const x = f.root.position.x, h = f.state === 'down' ? x - f.dir * 1.15 : x; return [Math.min(x, h), Math.max(x, h)]; };
+      const [a0, a1] = ext(this.fighters[0]), [b0, b1] = ext(this.fighters[1]);
+      const lo = Math.min(a0, b0), hi = Math.max(a1, b1), mid = (lo + hi) / 2;
+      this.cam.focus.x += (mid * 0.8 - this.cam.focus.x) * Math.min(1, realDt * 3);
+      // the focus stays a little towards the centre; widen by that offset so both ends still fit
+      this.cam.spanX = Math.max(3, hi - lo + Math.abs(mid) * 0.4);
     }
     this.fx.update(dt, this.cam.camera);
     this.cam.update(dt, realDt);

@@ -9,14 +9,15 @@ export default {
     await openCutIn(ctx);
     const target = targetPoint(ctx);
     const D = ctx.defender;
-    lowAngle(ctx, D.root.position.clone(), 0.3);
+    // low shot between the two fighters, looking up into the storm gathering over the opponent
+    lowAngle(ctx, A.root.position.clone().lerp(D.root.position, 0.5).add(V(0, 0.8, 0)), 0.3);
     A.setFace('attack');
     A.pose('armUp', 0.3);
     ctx.dimScene && ctx.dimScene(true);
     ctx.audio?.play('rumble', { pan: 0 });
 
     // clouds gather over the opponent
-    const cloudY = 4.2;
+    const cloudY = 3.1; // low enough to be on screen above the opponent
     await during(ctx, 1.0, (dt, k) => {
       const cx = D.root.position.x;
       for (let i = 0; i < fx.n(3); i++) {
