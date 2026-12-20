@@ -282,3 +282,50 @@
 @keyframes bandInR { 0% { transform: translateX(110%) rotate(7deg); } 15%, 85% { transform: translateX(0) rotate(7deg); } 100% { transform: translateX(-110%) rotate(7deg) scaleY(0.2); } }
 @keyframes faceIn { 0% { transform: translateX(-60%); opacity: 0; } 20% { transform: translateX(0); opacity: 1; } 80% { transform: translateX(6%); } 100% { transform: translateX(40%); opacity: 0; } }
 @keyframes nameIn { 0% { transform: translate(80%, -50%); opacity: 0; } 25% { transform: translate(0, -50%); opacity: 1; } 85% { transform: translate(-4%, -50%); opacity: 1; } 100% { transform: translate(-60%, -50%); opacity: 0; } }
+
+/* ---------- big screen (projector): both players' bars along the top, no questions ---------- */
+#screen-bars {
+  position: absolute; top: calc(8px + var(--safe-t)); left: 10px; right: 10px;
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(70px, 9vw, 130px) minmax(0, 1fr); gap: 10px;
+  pointer-events: none !important;
+}
+.sbar {
+  grid-column: 1; display: flex; align-items: center; gap: clamp(6px, 1vw, 16px); min-width: 0;
+  padding: clamp(5px, 0.9vh, 10px) clamp(8px, 1.2vw, 18px); border-radius: 18px;
+  background: rgba(14, 9, 30, 0.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 3px solid var(--p1);
+}
+.sbar.p2 { grid-column: 3; flex-direction: row-reverse; border-color: var(--p2); }
+.sbar .ob-portrait { width: clamp(40px, 7.5vh, 84px); height: clamp(40px, 7.5vh, 84px); background: radial-gradient(circle, #fff, var(--oc)); }
+.sbar .ob-main { gap: clamp(3px, 0.6vh, 7px); }
+.sbar .ob-top { font-size: clamp(16px, 3.2vh, 34px); gap: 8px; align-items: baseline; }
+.sbar .ob-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sbar.p2 .ob-top { flex-direction: row-reverse; }
+.sbar .ob-status { font-size: clamp(12px, 2.1vh, 22px); white-space: nowrap; }
+.sbar .ob-hp { height: clamp(12px, 2.5vh, 28px); border-radius: 10px; }
+.sbar .ob-energy { height: clamp(6px, 1.3vh, 14px); }
+.sbar.p2 .ob-hp i, .sbar.p2 .ob-energy i { left: auto; right: 0; }
+.sbar .ob-hptext { font-size: clamp(16px, 3.2vh, 36px); min-width: 3em; text-align: center; }
+#hud.screen #round-timer { position: fixed; top: calc(10px + var(--safe-t)); left: 50%; transform: translateX(-50%); font-size: clamp(26px, 5.5vh, 60px); min-width: clamp(64px, 8vw, 120px); }
+#hud.screen #ann-row { top: calc(var(--bars-h, 90px) + 8px); }
+#hud.screen .ann { font-size: clamp(18px, 3.4vh, 38px); }
+#hud.screen #panel-p1, #hud.screen #panel-p2, #hud.screen #joystick, #hud.screen #info-btn, #hud.screen #btn-timer { display: none; }
+#hud.screen #panels { left: auto; display: block; padding: 8px 10px calc(8px + var(--safe-b)); }
+#hud.screen #mid-buttons { flex-direction: row; padding: 0; }
+#screen-code {
+  position: absolute; left: 12px; bottom: calc(10px + var(--safe-b)); padding: 6px 14px; border-radius: 12px;
+  background: rgba(14, 9, 30, 0.6); font-weight: 700; font-size: clamp(14px, 2.4vh, 26px); letter-spacing: 1px; pointer-events: none !important;
+}
+
+/* ---------- phone controller in a big-screen room: no 3D, big question and answers ---------- */
+body.controller { background: radial-gradient(circle at 50% 22%, #4a2a8c, #1b1033 55%, #0c0718); }
+body.controller #game-canvas, body.controller #screen-dim, body.controller #screen-flash, body.controller .dmg-num { visibility: hidden; }
+#hud.controller #joystick, #hud.controller #you-tag, #hud.controller #info-btn { display: none; }
+#hud.controller .pn-question { font-size: clamp(30px, 9vw, 58px); padding: 1.2vh 0; }
+#hud.controller .pn-ans { height: clamp(64px, 12.5vh, 130px); font-size: clamp(30px, 9vw, 54px); border-radius: 18px; }
+#hud.controller .pn-answers { gap: 10px; }
+#hud.controller .pn-special { padding: clamp(10px, 1.8vh, 18px) 4px; font-size: clamp(18px, 5.2vw, 30px); }
+#hud.controller .pn-energy { height: clamp(10px, 1.8vh, 16px); }
+@media (min-aspect-ratio: 1/1) {
+  #hud.controller .pn-ans { height: clamp(44px, 15vh, 110px); font-size: clamp(24px, 6vh, 46px); }
+  #hud.controller .pn-question { font-size: clamp(24px, 6.5vh, 48px); }
+}

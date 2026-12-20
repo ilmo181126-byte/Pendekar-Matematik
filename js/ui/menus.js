@@ -69,8 +69,9 @@ const fighterPickHtml = (id, i) => {
 };
 
 /**
- * Match setup. mode 'local' (two players / CPU) or 'host' (online host: no P2 fields).
- * Resolves through app.startLocal(setup) or app.hostCreate(setup).
+ * Match setup. mode 'local' (two players / CPU), 'host' (online host: no P2 fields) or 'screen'
+ * (a big-screen room: both seats are filled by phones). Resolves through app.startLocal(),
+ * app.hostCreate() or app.screenCreate().
  */
 export function setupScreen(app, mode = 'local') {
   const s = settings.setup;
@@ -87,7 +88,8 @@ export function setupScreen(app, mode = 'local') {
       </div>` : '';
     const el = showScreen(`
       <div class="card glass">
-        <h2>${esc(mode === 'host' ? t('createRoom') : t('matchSetup'))}</h2>
+        <h2>${esc(mode === 'host' ? t('createRoom') : mode === 'screen' ? '📺 ' + t('bigScreen') : t('matchSetup'))}</h2>
+        ${mode === 'screen' ? `<div class="msg">${esc(t('bigScreenDesc'))}</div>` : ''}
         ${playersHtml}
         <h3>${esc(t('arena'))}</h3>
         ${chips('arena', ARENAS.map((a) => ({ value: a.id, label: t(a.nameKey), extra: `<i style="--a1:${a.preview[0]};--a2:${a.preview[1]}"></i>` })), s.arena, 'arena-chips')}
@@ -100,7 +102,7 @@ export function setupScreen(app, mode = 'local') {
       </div>
       <div class="setup-actions">
         <button type="button" class="btn ghost" data-act="back">◀ ${esc(t('back'))}</button>
-        <button type="button" class="btn green" data-act="go">${esc(mode === 'host' ? t('createRoom') : t('start'))} ▶</button>
+        <button type="button" class="btn green" data-act="go">${esc(mode === 'local' ? t('start') : t('createRoom'))} ▶</button>
       </div>`, 'scrim');
     wireChips(el, (g, v) => {
       if (g === 'arena') { s.arena = v; app.previewArena(v); }
@@ -126,6 +128,7 @@ export function setupScreen(app, mode = 'local') {
     el.querySelector('[data-act="go"]').addEventListener('click', () => {
       saveSettings();
       if (mode === 'host') app.hostCreate();
+      else if (mode === 'screen') app.screenCreate();
       else app.startLocal();
     });
   };
@@ -171,11 +174,14 @@ export function pauseModal(app, { online = false } = {}) {
   ], { dismiss: 'resume' });
 }
 
-/** Results with stats per player. data: { names:[a,b], players:[stats,stats], winner, online, waiting } */
+/**
+ * Results with stats per player. data: { names:[a,b], players:[stats,stats], winner, online, waiting,
+ * screen (the big screen: only "Next"), controller + me (a phone in a big-screen room) }
+ */
 export function resultsScreen(app, data) {
   const acc = (p) => { const n = p.correct + p.wrong; return n ? Math.round((p.correct / n) * 100) + '%' : '0%'; };
   const [a, b] = data.players;
-  const title = data.winner === 'draw' ? t('draw') : t('wins', data.names[data.winner]);
+  const title = data.winner === 'draw' ? t('draw') : data.controller && data.winner === data.me ? t('youWin') : t('wins', data.names[data.winner]);
   const row = (label, va, vb, higherWins = true) => {
     const na = parseFloat(va), nb = parseFloat(vb);
     const wa = higherWins ? na > nb : na < nb, wb = higherWins ? nb > na : nb < na;
@@ -197,11 +203,11 @@ export function resultsScreen(app, data) {
       </table>
       <div class="msg" data-msg>${data.waiting ? esc(t('rematchWait')) : ''}</div>
       <div class="results-actions">
-        <button type="button" class="btn ghost" data-act="menu">⌂ ${esc(t('mainMenu'))}</button>
-        <button type="button" class="btn green" data-act="again">↻ ${esc(t('playAgain'))}</button>
+        ${data.screen ? '' : `<button type="button" class="btn ghost" data-act="menu">${data.controller ? '🚪 ' + esc(t('leaveRoom')) : '⌂ ' + esc(t('mainMenu'))}</button>`}
+        <button type="button" class="btn green" data-act="again">${data.screen ? '⏭ ' + esc(t('next')) : '↻ ' + esc(t('playAgain'))}</button>
       </div>
     </div>`, 'results-screen');
-  el.querySelector('[data-act="menu"]').addEventListener('click', () => app.resultsMenu());
+  el.querySelector('[data-act="menu"]')?.addEventListener('click', () => app.resultsMenu());
   el.querySelector('[data-act="again"]').addEventListener('click', (e) => { e.currentTarget.disabled = data.online; app.playAgain(); });
   return el;
 }

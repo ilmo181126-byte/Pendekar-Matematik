@@ -4,6 +4,7 @@ A 3D maths fighting game for school pupils. Two chibi *pesilat* face off on a si
 
 - **Satu Peranti** (one device): two players share one screen, or play against the **Komputer**.
 - **Dalam Talian** (online): play on two devices with a 6-letter room code, using Firebase Realtime Database (set it up yourself, see below).
+- **Skrin Besar** (big screen): show the fight on a projector or TV, while two pupils play with their phones as controllers. They join by scanning a QR code. It uses the same Firebase setup (see [Skrin Besar](#skrin-besar-projector-or-tv)).
 - Bahasa Melayu (default) and English.
 - Plain HTML, CSS and JavaScript ES modules. There is no build step, and it runs on GitHub Pages as is.
 - Works offline (PWA) in one-device mode.
@@ -30,7 +31,7 @@ Useful URL options:
 | URL | What it does |
 | --- | --- |
 | `?debug=1` | Debug panel: FPS counter, quality, fill energy, trigger each special, force a KO |
-| `?transport=local` | Online mode with the **local test transport**: open the game in **two tabs of the same browser** to test create, join, lobby, match, rematch, disconnect and rejoin, with no Firebase |
+| `?transport=local` | Online mode with the **local test transport**: open the game in **two tabs of the same browser** (three for Skrin Besar: the screen and two "phones") to test create, join, lobby, match, rematch, disconnect and rejoin, with no Firebase |
 | `?nosw=1` | Do not register the service worker (handy while editing files) |
 | `?room=ABC234` | Open the join screen with the code filled in (this is the share link) |
 
@@ -62,15 +63,18 @@ Online mode uses **Firebase Realtime Database** with **Anonymous sign-in**. Unti
 4. **Paste the rules.** In Realtime Database, open the **Rules** tab and replace everything with the contents of [`database.rules.json`](database.rules.json), then click **Publish**. The rules make sure that:
    - only signed-in players of a room can write to it,
    - each player writes only their own player data and their own events,
-   - only the host writes the room settings, status and match state (the host is the referee).
+   - only the host writes the room settings, status and match state (the host is the referee),
+   - in a Skrin Besar room the screen is the host, and both seats start empty: a phone can take only a free seat, and only the screen can free a seat.
+
+   **Set up online mode before Skrin Besar was added?** The rules have changed since then, so paste [`database.rules.json`](database.rules.json) into the **Rules** tab again and click **Publish**. Until you do, **Skrin Besar** shows *"Firebase menolak Skrin Besar…"*, and two-phone rooms keep working.
 5. **Register a web app.** Go to **Project settings** (the gear icon) **→ General → Your apps**, click the **`</>`** (Web) icon, give it a nickname, and do **not** tick Firebase Hosting. Firebase shows a `firebaseConfig` object.
 6. **Fill in the config.** Copy `apiKey`, `authDomain`, `databaseURL`, `projectId` and `appId` into `js/online/firebase-config.js`. The `databaseURL` is shown at the top of the Realtime Database page, and looks like `https://<project>-default-rtdb.<region>.firebasedatabase.app`.
 7. **Authorise your domain.** Go to **Authentication → Settings → Authorized domains → Add domain**, and add `<your-user>.github.io` (`localhost` is already there).
-8. Push the change. Open the game on two devices: one taps **Cipta Bilik** and the other types the code under **Sertai Bilik**, or opens the shared link.
+8. Push the change. Open the game on two devices: one taps **Cipta Bilik** and the other types the code under **Sertai Bilik**, or opens the shared link. For a projector, see [Skrin Besar](#skrin-besar-projector-or-tv).
 
 **Is the config a secret?** No. The Firebase web config only identifies your project, and it is meant to be in the page. Your data is protected by the **security rules** (step 4) and by sign-in, not by hiding the config.
 
-**Free plan limits.** The free *Spark* plan allows **100 simultaneous connections** to the Realtime Database. Each online player uses one, so that is about **50 matches at the same time**, which is plenty for a class or a school. Storage and download limits are far above what this game uses: a room is a few kilobytes, and each player deletes it when the match is over and both players have left. If you need more, upgrade to the pay-as-you-go *Blaze* plan.
+**Free plan limits.** The free *Spark* plan allows **100 simultaneous connections** to the Realtime Database. Each online player uses one, so that is about **50 matches at the same time** (a Skrin Besar room uses three: the screen and two phones), which is plenty for a class or a school. Storage and download limits are far above what this game uses: a room is a few kilobytes, and each player deletes it when the match is over and both players have left. If you need more, upgrade to the pay-as-you-go *Blaze* plan.
 
 The Firebase SDK (version 10.14.1) loads from Google's CDN through the import map in `index.html`, and only when online mode is used. The service worker never caches Firebase traffic.
 
@@ -80,6 +84,19 @@ The Firebase SDK (version 10.14.1) loads from Google's CDN through the import ma
 - Each device makes its own questions and checks its own answers, then sends **events** (answer, special move, leave) stamped with the **server time**.
 - The host is the **referee**. It applies the same rules as one-device mode, decides clashes (both correct within 1 second) by server timestamp, and writes the official outcomes. Both devices play the same outcomes.
 - **Presence**: if a player disconnects, the other sees *"Lawan terputus... menunggu (20)"*. Refreshing the page or reopening the link with the same code rejoins the match. After 20 seconds the remaining player wins.
+
+### Skrin Besar (projector or TV)
+
+For a class: one computer shows the fight on the projector, and two pupils play on their phones.
+
+1. On the computer connected to the projector, choose **Dalam Talian → 📺 Skrin Besar → Cipta Bilik**. The screen shows a **QR code**, the **room code** and two empty seats.
+2. A pupil scans the QR code with a phone, or opens the game and types the code under **Sertai Bilik**. The first phone to join is **Pemain 1** and the second is **Pemain 2**. On the phone they type a name, pick a fighter and tap **Sedia**.
+3. When both players are ready, the match starts by itself. The projector shows the fight, the health bars and the special moves, but not the questions. Each phone shows only its own question, the four answers and the **SPECIAL MOVE!** button.
+4. After the match the screen shows the results and goes back to its lobby after a few seconds (or tap **⏭ Seterusnya**). The **room code stays the same**. A pupil who taps **Keluar Bilik** frees the seat for the next pupil, and one who taps **Main Lagi** stays for the next fight, so the winner can stay on.
+
+- The screen is the referee. If a phone disconnects, the screen waits 20 seconds, gives the match to the other player and frees the seat. If the screen disconnects, the phones wait for it to come back.
+- On the screen, **✖** on a seat frees that seat, **⚙ Tetapan Bilik** changes the arena, topic, level and timer between fights, and **✖ Tutup Bilik** closes the room.
+- If the screen page is refreshed, it opens the same room again as the screen.
 
 ## Controls
 
@@ -111,9 +128,10 @@ js/vfx/                 particles, mesh effects, trails, lightning, cut-in, over
 js/arenas/              one file per arena (+ common.js helpers)
 js/ui/                  panels, HUD, menus, announcer, transitions, joystick, debug panel
 js/audio/               WebAudio engine, synthesized sounds, gendang music loop
-js/online/              room flow, match sync, transports (firebase + local test), firebase-config.js
+js/online/              room flow (incl. Skrin Besar), match sync, transports (firebase + local test), firebase-config.js
 assets/                 fonts, icons, optional models/ and audio/ overrides, assets.json
 vendor/three/           Three.js r170 (self-hosted)
+vendor/qrcode/          qrcode-generator 2.0.4 (QR code on the Skrin Besar lobby)
 database.rules.json     Firebase security rules
 sw.js                   service worker (network-first, offline fallback)
 manifest.webmanifest    PWA manifest
@@ -182,4 +200,5 @@ Put an MP3 in `assets/audio/<sound-name>.mp3` and list the name under `"audio"` 
 
 - [Three.js](https://threejs.org) r170, MIT licence (`vendor/three/`).
 - [Fredoka](https://github.com/hafontia-zz/Fredoka) font, SIL Open Font License (`assets/fonts/OFL.txt`).
+- [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 by Kazuhiko Arase, MIT licence (`vendor/qrcode/`).
 - Firebase JS SDK, loaded from Google's CDN when online mode is used.

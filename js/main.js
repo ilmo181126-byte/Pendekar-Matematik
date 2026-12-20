@@ -86,7 +86,8 @@ class App {
     this.game && this.game.update(realDt);
     this.hud.update(realDt);
     if (this.titlePose) this.titlePose(realDt);
-    this.world.render();
+    // a phone controller (big-screen room) keeps the animations running for timing but draws nothing
+    if (!this.controllerView) this.world.render();
     this.gr.tickAuto(realDt);
     this.debug && this.debug.update(realDt);
   }
@@ -102,6 +103,11 @@ class App {
     this.music.setEnabled(settings.music);
     if (settings.music && this.wantMusic) this.music.start();
     this.hud && this.hud.syncButtons();
+  }
+  /** Phone controller in a big-screen room: no 3D (the projector shows the fight), big answer buttons. */
+  setControllerView(on) {
+    this.controllerView = !!on;
+    document.body.classList.toggle('controller', !!on);
   }
   vibrate(ms) { if (settings.vibration && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* unsupported */ } } }
   howTo() { return Menus.howToModal(); }
@@ -284,6 +290,10 @@ class App {
   async hostCreate() {
     const { hostCreate } = await import('./online/room.js');
     hostCreate(this);
+  }
+  async screenCreate() {
+    const { screenCreate } = await import('./online/room.js');
+    screenCreate(this);
   }
 
   registerSW() {

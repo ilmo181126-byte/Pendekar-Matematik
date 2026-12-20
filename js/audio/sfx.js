@@ -93,14 +93,18 @@ async function loadBuffer(name) {
 }
 
 export class Sfx {
-  constructor() { this.enabled = true; }
+  constructor() {
+    this.enabled = true;
+    this.only = null; // a Set of the only sound names allowed (a phone controller), or null for all
+  }
   setEnabled(v) { this.enabled = v; }
   unlock() { unlockAudio(); }
 
-  /** play(name, { pan, rate, delay }) */
-  play(name, { pan = 0, rate = 1, delay = 0 } = {}) {
+  /** play(name, { pan, rate, delay, force }); force plays it even when `only` leaves it out */
+  play(name, { pan = 0, rate = 1, delay = 0, force = false } = {}) {
     const ctx = getCtx();
     if (!this.enabled || !ctx || ctx.state !== 'running') return;
+    if (this.only && !force && !this.only.has(name)) return;
     const t = ctx.currentTime + delay + 0.005;
     const out = panner(pan, bus.sfx);
     if (hasAudio(name)) {
